@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      # Without HUGEICONS_NPM_TOKEN the optional Pro icon package is skipped
+      # and the build uses the free icons, as described in the README.
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Lint and format (Biome)
+        run: npm run lint
+
+      - name: Type check
+        run: npx tsc --noEmit -p .
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
