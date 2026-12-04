@@ -303,6 +303,7 @@ export default function ImageCropModal({
   onCancel,
   onApply,
 }: Props) {
+  const stageRef = useRef<HTMLDivElement>(null)
   const wrapRef = useRef<HTMLDivElement>(null)
   const imgRef = useRef<HTMLImageElement>(null)
   const initialCropRef = useRef(initialCrop)
@@ -312,7 +313,8 @@ export default function ImageCropModal({
   const [crop, setCrop] = useState<CropRect>(initialCrop)
   const [boxPx, setBoxPx] = useState({ left: 0, top: 0, width: 0, height: 0 })
   const [aspectPresetId, setAspectPresetId] = useState('free')
-  const [, layoutBump] = useReducer((n: number) => n + 1, 0)
+  const [stageSize, setStageSize] = useState({ w: 0, h: 0 })
+  const [layoutTick, layoutBump] = useReducer((n: number) => n + 1, 0)
 
   const dragRef = useRef<{
     kind: DragKind
@@ -368,15 +370,30 @@ export default function ImageCropModal({
     return () => window.removeEventListener('keydown', onKey)
   }, [open, onCancel, onApply, natural.w, crop.x, crop.y, crop.w, crop.h, crop.rotation])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return
-    const onResize = () => layoutBump()
+    const measureStage = () => {
+      const stage = stageRef.current
+      if (!stage) return
+      const cs = window.getComputedStyle(stage)
+      const w =
+        stage.clientWidth - Number.parseFloat(cs.paddingLeft) - Number.parseFloat(cs.paddingRight)
+      const h =
+        stage.clientHeight - Number.parseFloat(cs.paddingTop) - Number.parseFloat(cs.paddingBottom)
+      const next = { w: Math.max(0, Math.floor(w)), h: Math.max(0, Math.floor(h)) }
+      setStageSize(prev => (prev.w === next.w && prev.h === next.h ? prev : next))
+    }
+    const onResize = () => {
+      measureStage()
+      layoutBump()
+    }
+    measureStage()
     window.addEventListener('resize', onResize)
-    const el = wrapRef.current
     let ro: ResizeObserver | null = null
-    if (el && typeof ResizeObserver !== 'undefined') {
-      ro = new ResizeObserver(() => layoutBump())
-      ro.observe(el)
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(onResize)
+      if (stageRef.current) ro.observe(stageRef.current)
+      if (wrapRef.current) ro.observe(wrapRef.current)
     }
     return () => {
       window.removeEventListener('resize', onResize)
@@ -407,6 +424,18 @@ export default function ImageCropModal({
     layoutBump()
   }, [])
 
+  // Fit the whole image inside the preview area (never upscale past natural size).
+  const displaySize = (() => {
+    if (natural.w <= 0 || natural.h <= 0 || stageSize.w <= 0 || stageSize.h <= 0) {
+      return { w: 0, h: 0 }
+    }
+    const fit = Math.min(stageSize.w / natural.w, stageSize.h / natural.h, 1)
+    return {
+      w: Math.max(1, Math.floor(natural.w * fit)),
+      h: Math.max(1, Math.floor(natural.h * fit)),
+    }
+  })()
+
   useLayoutEffect(() => {
     const img = imgRef.current
     if (!open || !img || natural.w <= 0) {
@@ -421,7 +450,7 @@ export default function ImageCropModal({
       width: crop.w * scale,
       height: crop.h * scale,
     })
-  }, [open, natural.w, crop.x, crop.y, crop.w, crop.h, layoutBump])
+  }, [open, natural.w, crop.x, crop.y, crop.w, crop.h, displaySize.w, displaySize.h, layoutTick])
 
   const onPointerDownCrop = useCallback(
     (e: React.PointerEvent, kind: DragKind) => {
@@ -529,12 +558,16 @@ export default function ImageCropModal({
       }
     : { display: 'none' }
 
+  const imageSizeStyle: CSSProperties =
+    displaySize.w > 0 ? { width: displaySize.w, height: displaySize.h } : {}
+
   const imageStyle: CSSProperties = imgReady
     ? {
+        ...imageSizeStyle,
         transform: `rotate(${crop.rotation}deg)`,
         transformOrigin: `${boxPx.left + boxPx.width / 2}px ${boxPx.top + boxPx.height / 2}px`,
       }
-    : {}
+    : imageSizeStyle
 
   const handle = (kind: DragKind, className: string) => (
     <button
@@ -557,7 +590,7 @@ export default function ImageCropModal({
         if (e.target === e.currentTarget) onCancel()
       }}
     >
-      <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-black/10 bg-[var(--surface)] shadow-2xl">
+      <div className="flex h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-black/10 bg-[var(--surface)] shadow-2xl">
         <div className="flex items-center justify-between border-b border-black/10 px-4 py-3">
           <h2 className="m-0 text-base font-semibold text-[var(--text)]">Crop image</h2>
           <button
@@ -636,14 +669,17 @@ export default function ImageCropModal({
           </div>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-auto bg-[#d5d9e2] p-4">
-          <div ref={wrapRef} className="relative mx-auto inline-block max-w-full">
+        <div
+          ref={stageRef}
+          className="flex min-h-40 flex-1 items-center justify-center overflow-hidden bg-[#d5d9e2] p-4"
+        >
+          <div ref={wrapRef} className="relative shrink-0">
             <img
               key={imageSrc}
               ref={imgRef}
               src={imageSrc}
               alt=""
-              className="block max-h-[55vh] max-w-full object-contain"
+              className="block max-h-full max-w-full"
               style={imageStyle}
               draggable={false}
               onLoad={onImgLoad}
