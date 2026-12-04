@@ -7,7 +7,7 @@ import {
   useRef,
 } from 'react'
 
-import { type AvnacDocument, cloneAvnacDocument } from '../../lib/avnac-scene'
+import { type AvnacDocument, cloneAvnacDocument, type SceneFlipAxis } from '../../lib/avnac-scene'
 import type { LayerReorderKind } from '../../scene-engine/primitives'
 
 type AsyncCommand = () => void | Promise<void>
@@ -18,6 +18,7 @@ type UseEditorKeyboardShortcutsArgs = {
   copyElementToClipboard: AsyncCommand
   deleteSelection: () => void
   duplicateElement: AsyncCommand
+  flipSelection: (axis: SceneFlipAxis) => void
   groupSelection: () => void
   historyIndexRef: MutableRefObject<number>
   historyRef: MutableRefObject<AvnacDocument[]>
@@ -61,6 +62,7 @@ export function useEditorKeyboardShortcuts({
   copyElementToClipboard,
   deleteSelection,
   duplicateElement,
+  flipSelection,
   groupSelection,
   historyIndexRef,
   historyRef,
@@ -179,6 +181,14 @@ export function useEditorKeyboardShortcuts({
         reorderSelectionLayers(e.shiftKey ? 'back' : 'backward')
         return
       }
+      if (e.shiftKey && !mod && !e.altKey && !e.repeat) {
+        const key = e.key.toLowerCase()
+        if (key === 'h' || key === 'v') {
+          e.preventDefault()
+          flipSelection(key === 'h' ? 'horizontal' : 'vertical')
+          return
+        }
+      }
       if (e.key === 'Delete' || e.key === 'Backspace') {
         e.preventDefault()
         deleteSelection()
@@ -217,6 +227,7 @@ export function useEditorKeyboardShortcuts({
     copyElementToClipboard,
     deleteSelection,
     duplicateElement,
+    flipSelection,
     groupSelection,
     historyIndexRef,
     historyRef,

@@ -13,6 +13,8 @@ import {
   DistributeHorizontalCenterIcon,
   DistributeVerticalCenterIcon,
   FilePasteIcon,
+  FlipHorizontalIcon,
+  FlipVerticalIcon,
   GroupItemsIcon,
   Layers02Icon,
   MinusSignIcon,
@@ -38,6 +40,7 @@ import {
   measureHorizontalFlyoutInContainer,
   useContainedHorizontalPopoverPlacement,
 } from '../hooks/use-viewport-aware-popover'
+import type { SceneFlipAxis } from '../lib/avnac-scene'
 import {
   FloatingToolbarDivider,
   FloatingToolbarShell,
@@ -192,6 +195,10 @@ type CanvasElementToolbarProps = {
   onDuplicate: () => void
   onToggleLock: () => void
   onDelete: () => void
+  /** Every selected object is already flipped on that axis. */
+  flippedX: boolean
+  flippedY: boolean
+  onFlip: (axis: SceneFlipAxis) => void
   onCopy: () => void
   onPaste: () => void
   onAlign: (kind: CanvasAlignKind) => void
@@ -219,6 +226,9 @@ const CanvasElementToolbar = forwardRef<HTMLDivElement, CanvasElementToolbarProp
       onDuplicate,
       onToggleLock,
       onDelete,
+      flippedX,
+      flippedY,
+      onFlip,
       onCopy,
       onPaste,
       onAlign,
@@ -530,6 +540,29 @@ const CanvasElementToolbar = forwardRef<HTMLDivElement, CanvasElementToolbarProp
                   onClick={onDelete}
                 >
                   <HugeiconsIcon icon={Delete02Icon} size={18} strokeWidth={1.75} />
+                </button>
+                <FloatingToolbarDivider />
+                <button
+                  type="button"
+                  className={floatingToolbarIconButton(flippedX)}
+                  title="Flip horizontal (Shift+H)"
+                  aria-label="Flip horizontal"
+                  aria-keyshortcuts="Shift+H"
+                  aria-pressed={flippedX}
+                  onClick={() => onFlip('horizontal')}
+                >
+                  <HugeiconsIcon icon={FlipHorizontalIcon} size={18} strokeWidth={1.75} />
+                </button>
+                <button
+                  type="button"
+                  className={floatingToolbarIconButton(flippedY)}
+                  title="Flip vertical (Shift+V)"
+                  aria-label="Flip vertical"
+                  aria-keyshortcuts="Shift+V"
+                  aria-pressed={flippedY}
+                  onClick={() => onFlip('vertical')}
+                >
+                  <HugeiconsIcon icon={FlipVerticalIcon} size={18} strokeWidth={1.75} />
                 </button>
                 <FloatingToolbarDivider />
                 <div className="relative flex items-center pr-1">

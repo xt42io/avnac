@@ -36,6 +36,7 @@ import {
   createEmptyAvnacPage,
   createGroupFromSelection,
   distributeGroupChildrenEvenly,
+  flipSceneObjects,
   getGroupChildSpacing,
   getObjectCenter,
   getObjectFill,
@@ -49,6 +50,7 @@ import {
   parseAvnacDocument,
   removeTopLevelObjects,
   type SceneArrow,
+  type SceneFlipAxis,
   type SceneIcon,
   type SceneImage,
   type SceneLine,
@@ -293,16 +295,28 @@ function sceneObjectPdfMatrix(obj: SceneObject): PdfMatrix {
   const radians = (obj.rotation * Math.PI) / 180
   const cos = Math.cos(radians)
   const sin = Math.sin(radians)
+  // Rotation then flip, as in the renderer: the columns are R·(sx, 0) and R·(0, sy).
+  const sx = obj.flipX ? -1 : 1
+  const sy = obj.flipY ? -1 : 1
+  const a = cos * sx
+  const b = sin * sx
+  const c = -sin * sy
+  const d = cos * sy
   const cx = obj.x + obj.width / 2
   const cy = obj.y + obj.height / 2
   return [
-    cos,
-    sin,
-    -sin,
-    cos,
-    cx - cos * (obj.width / 2) + sin * (obj.height / 2),
-    cy - sin * (obj.width / 2) - cos * (obj.height / 2),
+    a,
+    b,
+    c,
+    d,
+    cx - a * (obj.width / 2) - c * (obj.height / 2),
+    cy - b * (obj.width / 2) - d * (obj.height / 2),
   ]
+}
+
+/** jsPDF can only write text rotated, not mirrored. */
+function isMirroredPdfMatrix(matrix: PdfMatrix) {
+  return matrix[0] * matrix[3] - matrix[1] * matrix[2] < 0
 }
 
 function transformPdfPoint(matrix: PdfMatrix, x: number, y: number) {
@@ -325,7 +339,8 @@ function collectSelectablePdfText(
     if (!obj.visible) continue
     const matrix = multiplyPdfMatrix(parentMatrix, sceneObjectPdfMatrix(obj))
     if (obj.type === 'text') {
-      if (obj.text.trim()) out.push({ obj, matrix })
+      // Mirrored text stays in the PDF image but gets no invisible selectable copy.
+      if (obj.text.trim() && !isMirroredPdfMatrix(matrix)) out.push({ obj, matrix })
       continue
     }
     if (obj.type === 'group') collectSelectablePdfText(obj.children, matrix, out)
@@ -554,6 +569,8 @@ const SceneEditor = forwardRef<SceneEditorHandle, SceneEditorProps>(function Sce
     [doc.objects, selectedIds],
   )
   const selectedSingle = selectedObjects.length === 1 ? selectedObjects[0] : null
+  const selectionFlippedX = selectedObjects.length > 0 && selectedObjects.every(obj => obj.flipX)
+  const selectionFlippedY = selectedObjects.length > 0 && selectedObjects.every(obj => obj.flipY)
   const editingSelectedText = selectedSingle?.type === 'text' && textEditingId === selectedSingle.id
   const hasObjectSelected = selectedObjects.length > 0
 
@@ -787,6 +804,21 @@ const SceneEditor = forwardRef<SceneEditorHandle, SceneEditorProps>(function Sce
           selectedIds.includes(obj.id) ? { ...obj, x: obj.x + dx, y: obj.y + dy } : obj,
         ),
       }))
+      setSelectionRev(n => n + 1)
+    },
+    [selectedIds],
+  )
+
+  // Locked objects don't flip, just as they can't be dragged, resized or rotated.
+  const flipSelection = useCallback(
+    (axis: SceneFlipAxis) => {
+      setDoc(prev => {
+        const ids = new Set(selectedIds)
+        const targets = prev.objects.filter(obj => ids.has(obj.id) && !obj.locked)
+        if (targets.length === 0) return prev
+        const flipped = new Map(flipSceneObjects(targets, axis).map(obj => [obj.id, obj]))
+        return { ...prev, objects: prev.objects.map(obj => flipped.get(obj.id) ?? obj) }
+      })
       setSelectionRev(n => n + 1)
     },
     [selectedIds],
@@ -2506,6 +2538,7 @@ const SceneEditor = forwardRef<SceneEditorHandle, SceneEditorProps>(function Sce
     copyElementToClipboard,
     deleteSelection,
     duplicateElement,
+    flipSelection,
     groupSelection,
     historyIndexRef,
     historyRef,
@@ -2696,6 +2729,7 @@ const SceneEditor = forwardRef<SceneEditorHandle, SceneEditorProps>(function Sce
       onViewportPointerDown,
       pasteFromClipboard: () => void pasteFromClipboard(),
       setGroupSpacing,
+      flipSelection,
       toggleElementLock,
       ungroupSelection,
     },
@@ -2716,6 +2750,8 @@ const SceneEditor = forwardRef<SceneEditorHandle, SceneEditorProps>(function Sce
       elementToolbarCanGroup,
       elementToolbarCanSpaceGroup,
       elementToolbarCanUngroup: !!elementToolbarCanUngroup,
+      selectionFlippedX,
+      selectionFlippedY,
       elementToolbarGroupSpacingValues,
       elementToolbarLayout,
       elementToolbarLockedDisplay,

@@ -6,7 +6,7 @@ import {
   useContext,
 } from 'react'
 
-import type { SceneImage, SceneObject, SceneText } from '../../lib/avnac-scene'
+import type { SceneFlipAxis, SceneImage, SceneObject, SceneText } from '../../lib/avnac-scene'
 import type { MarqueeRect, ResizeHandleId, SceneSnapGuide } from '../../scene-engine/primitives'
 import type { CanvasAlignKind, CanvasSpacingAxis } from '../canvas-element-toolbar'
 
@@ -29,6 +29,7 @@ export type CanvasStageContextValue = {
     duplicatePage: (sourcePageId?: string) => void
     duplicateElement: () => void
     distributeGroupSpacing: (axis: CanvasSpacingAxis) => void
+    flipSelection: (axis: SceneFlipAxis) => void
     groupSelection: () => void
     onArtboardPointerEnter: (e: ReactPointerEvent<HTMLDivElement>) => void
     onArtboardPointerLeave: () => void
@@ -69,6 +70,9 @@ export type CanvasStageContextValue = {
     elementToolbarLayout: ElementToolbarLayout | null
     elementToolbarLockedDisplay: boolean
     hasObjectSelected: boolean
+    /** Every selected object is flipped on that axis (shown as a pressed button). */
+    selectionFlippedX: boolean
+    selectionFlippedY: boolean
     marqueeRect: MarqueeRect | null
     imageRemovalEffect: {
       object: SceneImage

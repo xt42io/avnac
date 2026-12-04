@@ -35,6 +35,12 @@ export type SceneObjectBase = {
   name?: string
   blurPct: number
   shadow: SceneShadow | null
+  /**
+   * Mirror the content inside the object's box, along its own (rotated) axes, about the
+   * box centre. Applied after rotation. Absent means not flipped.
+   */
+  flipX?: boolean
+  flipY?: boolean
 }
 
 type ShapePaint = {
@@ -362,6 +368,8 @@ function baseObjectFromUnknown(
     name: typeof raw.name === 'string' ? raw.name : undefined,
     blurPct: clampBlurPct(typeof raw.blurPct === 'number' ? raw.blurPct : 0),
     shadow: parseShadow(raw.shadow),
+    ...(raw.flipX === true ? { flipX: true } : {}),
+    ...(raw.flipY === true ? { flipY: true } : {}),
   }
 }
 
@@ -1378,15 +1386,56 @@ export function createGroupFromSelection(objects: SceneObject[]): SceneGroup | n
 export function ungroupSceneObject(group: SceneGroup): SceneObject[] {
   const center = getObjectCenter(group)
   return group.children.map(child => {
+    // The group's flip mirrors each child's centre inside the group box (before rotation).
+    const childCenterX = child.x + child.width / 2
+    const childCenterY = child.y + child.height / 2
     const localCenter = {
-      x: group.x + child.x + child.width / 2,
-      y: group.y + child.y + child.height / 2,
+      x: group.x + (group.flipX ? group.width - childCenterX : childCenterX),
+      y: group.y + (group.flipY ? group.height - childCenterY : childCenterY),
     }
     const rotated = rotatePoint(localCenter.x, localCenter.y, group.rotation, center.x, center.y)
     const next = cloneSceneObject(child)
     next.x = rotated.x - next.width / 2
     next.y = rotated.y - next.height / 2
-    next.rotation += group.rotation
+    // Flip(group) · Rotate(child) = Rotate(±child) · Flip(group): one mirror axis reverses
+    // the child's rotation, two cancel out. The child's own flips combine with the group's.
+    const mirrored = Boolean(group.flipX) !== Boolean(group.flipY)
+    next.rotation = group.rotation + (mirrored ? -child.rotation : child.rotation)
+    setObjectFlip(next, 'flipX', Boolean(child.flipX) !== Boolean(group.flipX))
+    setObjectFlip(next, 'flipY', Boolean(child.flipY) !== Boolean(group.flipY))
+    return next
+  })
+}
+
+export type SceneFlipAxis = 'horizontal' | 'vertical'
+
+function setObjectFlip(obj: SceneObjectBase, key: 'flipX' | 'flipY', on: boolean) {
+  if (on) obj[key] = true
+  else delete obj[key]
+}
+
+/**
+ * Flip objects as seen on screen, as one unit: each centre is mirrored across the centre of
+ * the objects' combined bounds, and each object is mirrored in place. For a rotated object a
+ * screen-space mirror is a local flip plus a negated rotation (M·R(r) = R(-r)·M), so the box
+ * never moves or changes size relative to its centre.
+ */
+export function flipSceneObjects<T extends SceneObject>(objects: T[], axis: SceneFlipAxis): T[] {
+  const bounds = getSelectionBounds(objects)
+  if (!bounds) return objects
+  const midX = bounds.left + bounds.width / 2
+  const midY = bounds.top + bounds.height / 2
+  return objects.map(obj => {
+    const next = cloneSceneObject(obj)
+    const center = getObjectCenter(obj)
+    if (axis === 'horizontal') {
+      next.x = 2 * midX - center.x - obj.width / 2
+      setObjectFlip(next, 'flipX', !obj.flipX)
+    } else {
+      next.y = 2 * midY - center.y - obj.height / 2
+      setObjectFlip(next, 'flipY', !obj.flipY)
+    }
+    next.rotation = obj.rotation === 0 ? 0 : -obj.rotation
     return next
   })
 }

@@ -639,6 +639,9 @@ async function drawSceneObject(
   ctx.filter = blur > 0 ? `blur(${blur}px)` : 'none'
   ctx.translate(obj.x + obj.width / 2, obj.y + obj.height / 2)
   ctx.rotate((obj.rotation * Math.PI) / 180)
+  // Mirror inside the box after rotation, like the editor. The shadow offset is in device
+  // space, so the shadow keeps its direction.
+  if (obj.flipX || obj.flipY) ctx.scale(obj.flipX ? -1 : 1, obj.flipY ? -1 : 1)
   ctx.translate(-obj.width / 2, -obj.height / 2)
 
   switch (obj.type) {

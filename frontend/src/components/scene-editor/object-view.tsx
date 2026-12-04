@@ -87,6 +87,19 @@ function objectTransformStyle(obj: SceneObject): CSSProperties {
   }
 }
 
+/**
+ * Mirrors an object's content about its box centre, inside the outer element's rotation.
+ * Put it on the content, not the outer element, so the drop-shadow keeps its direction
+ * (as in export). The origin is explicit because some content is larger than the box.
+ */
+function flipContentStyle(obj: SceneObject): CSSProperties | undefined {
+  if (!obj.flipX && !obj.flipY) return undefined
+  return {
+    transform: `scale(${obj.flipX ? -1 : 1}, ${obj.flipY ? -1 : 1})`,
+    transformOrigin: `${obj.width / 2}px ${obj.height / 2}px`,
+  }
+}
+
 function VectorBoardObjectPreview({
   doc,
   width,
@@ -160,7 +173,7 @@ export function SceneObjectView({
         title={obj.locked ? 'Locked group' : undefined}
       >
         {obj.children.map(child => (
-          <div key={child.id} style={{ pointerEvents: 'none' }}>
+          <div key={child.id} style={{ pointerEvents: 'none', ...flipContentStyle(obj) }}>
             <SceneObjectView
               obj={child}
               vectorBoardDocs={vectorBoardDocs}
@@ -194,7 +207,7 @@ export function SceneObjectView({
       >
         <div
           className="relative h-full w-full overflow-hidden"
-          style={{ borderRadius: obj.cornerRadius }}
+          style={{ borderRadius: obj.cornerRadius, ...flipContentStyle(obj) }}
         >
           <img
             src={obj.src}
@@ -225,11 +238,13 @@ export function SceneObjectView({
         {...hoverProps}
         title={obj.locked ? 'Locked vector board' : undefined}
       >
-        <VectorBoardObjectPreview
-          doc={vectorBoardDocs[obj.boardId]}
-          width={obj.width}
-          height={obj.height}
-        />
+        <div className="h-full w-full" style={flipContentStyle(obj)}>
+          <VectorBoardObjectPreview
+            doc={vectorBoardDocs[obj.boardId]}
+            width={obj.width}
+            height={obj.height}
+          />
+        </div>
       </div>
     )
   }
@@ -291,6 +306,7 @@ export function SceneObjectView({
         ) : (
           <svg
             className="pointer-events-none block"
+            style={flipContentStyle(obj)}
             width={obj.width}
             height={textHeight}
             viewBox={`0 0 ${obj.width} ${textHeight}`}
@@ -423,7 +439,7 @@ export function SceneObjectView({
           viewBox="0 0 24 24"
           preserveAspectRatio="xMidYMid meet"
           fill="none"
-          style={{ display: 'block', overflow: 'visible' }}
+          style={{ display: 'block', overflow: 'visible', ...flipContentStyle(obj) }}
         >
           <defs>{svgGradientDef(iconFillId, obj.fill)}</defs>
           {obj.svg.map(([tag, attrs], index) =>
@@ -440,7 +456,11 @@ export function SceneObjectView({
   const fillId = `${defsIdBase}-fill`
   const strokeId = `${defsIdBase}-stroke`
   const strokeWidth = 'strokeWidth' in obj ? obj.strokeWidth : 0
-  const shapeSvgStyle: CSSProperties = { display: 'block', overflow: 'visible' }
+  const shapeSvgStyle: CSSProperties = {
+    display: 'block',
+    overflow: 'visible',
+    ...flipContentStyle(obj),
+  }
 
   if (obj.type === 'rect') {
     const inset = strokeWidth > 0 ? strokeWidth / 2 : 0
