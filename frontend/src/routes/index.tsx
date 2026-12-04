@@ -705,6 +705,7 @@ function Landing() {
                 <div
                   className="landing-vectors-doodle"
                   aria-hidden="true"
+                  // biome-ignore lint/security/noDangerouslySetInnerHtml: doodleMarkup is our own SVG asset, bundled at build time
                   dangerouslySetInnerHTML={{ __html: doodleMarkup }}
                 />
               </div>
