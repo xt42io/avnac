@@ -6,6 +6,8 @@ type ShortcutRow = { keys: string; action: string }
 const ROWS: ShortcutRow[] = [
   { keys: 'Cmd/Ctrl + Z', action: 'Undo' },
   { keys: 'Cmd/Ctrl + Shift + Z', action: 'Redo' },
+  { keys: 'Ctrl + Y', action: 'Redo (Windows / Linux)' },
+  { keys: 'Cmd/Ctrl + A', action: 'Select all on this page' },
   { keys: 'Cmd/Ctrl + G', action: 'Group selection' },
   { keys: 'Cmd/Ctrl + Shift + G', action: 'Ungroup' },
   { keys: 'Cmd/Ctrl + D', action: 'Duplicate selection' },
