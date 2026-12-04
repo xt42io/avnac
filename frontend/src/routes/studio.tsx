@@ -1,9 +1,4 @@
-import {
-  AppleIcon,
-  CommandLineIcon,
-  GithubIcon,
-  WindowsNewIcon,
-} from '@hugeicons/core-free-icons'
+import { AppleIcon, CommandLineIcon, GithubIcon, WindowsNewIcon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -174,7 +169,6 @@ const downloadLinks = [
   },
 ] as const
 
-
 const comparisonRows = [
   {
     label: 'Where it runs',
@@ -262,9 +256,7 @@ function StudioPage() {
         const pointerAngle = Math.atan2(clientY - dragState.centerY, clientX - dragState.centerX)
         const rotation =
           dragState.startRotation + radiansToDegrees(pointerAngle - dragState.startPointerAngle)
-        setStickers(current =>
-          current.map(s => (s.id === stickerId ? { ...s, rotation } : s)),
-        )
+        setStickers(current => current.map(s => (s.id === stickerId ? { ...s, rotation } : s)))
         return
       }
 
@@ -284,12 +276,12 @@ function StudioPage() {
         current.map(s =>
           s.id === stickerId
             ? {
-              ...s,
-              [positionKey]: {
-                x: (nextLeft / Math.max(layerRect.width, 1)) * 100,
-                y: (nextTop / Math.max(layerRect.height, 1)) * 100,
-              },
-            }
+                ...s,
+                [positionKey]: {
+                  x: (nextLeft / Math.max(layerRect.width, 1)) * 100,
+                  y: (nextTop / Math.max(layerRect.height, 1)) * 100,
+                },
+              }
             : s,
         ),
       )
@@ -550,7 +542,7 @@ function StudioPage() {
                     Windows SmartScreen Warning
                   </h3>
                   <p className="mt-2 max-w-3xl text-sm leading-6 text-(--text-muted)">
-                    Windows may block the installer with a SmartScreen prompt. 
+                    Windows may block the installer with a SmartScreen prompt.
                   </p>
                 </div>
                 <span className="mt-1 text-xs font-semibold uppercase tracking-[0.12em] text-(--text-subtle) transition-opacity group-open:opacity-0">
@@ -560,10 +552,16 @@ function StudioPage() {
 
               <div className="mt-5 space-y-5 border-t border-black/8 pt-5">
                 <div>
-                  <h4 className="text-sm font-semibold text-(--text)">Get past SmartScreen in two clicks</h4>
+                  <h4 className="text-sm font-semibold text-(--text)">
+                    Get past SmartScreen in two clicks
+                  </h4>
                   <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm leading-6 text-(--text-muted)">
-                    <li>When the SmartScreen dialog appears, click <strong>More info</strong></li>
-                    <li>Click <strong>Run anyway</strong></li>
+                    <li>
+                      When the SmartScreen dialog appears, click <strong>More info</strong>
+                    </li>
+                    <li>
+                      Click <strong>Run anyway</strong>
+                    </li>
                   </ol>
                   <p className="mt-3 text-sm leading-6 text-(--text-muted)">
                     Full walkthrough with screenshots:{' '}
@@ -581,7 +579,12 @@ function StudioPage() {
 
                 <p className="text-sm leading-6 text-(--text-muted)">
                   It&apos;s safe — just unsigned. The full source is{' '}
-                  <a href={studioRepoHref} target="_blank" rel="noopener noreferrer" className={textLinkClass}>
+                  <a
+                    href={studioRepoHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={textLinkClass}
+                  >
                     open on GitHub
                   </a>
                   . Prefer to compile it yourself?{' '}
@@ -592,7 +595,6 @@ function StudioPage() {
               </div>
             </details>
           </div>
-
 
           <div className="mt-6 rounded-[1.4rem] border border-black/10 bg-white/70 px-5 py-5 shadow-[0_12px_30px_rgba(15,23,42,0.04)] backdrop-blur-md">
             <details className="group">
@@ -782,7 +784,10 @@ function StudioPage() {
 
             <div className="grid gap-4 lg:grid-cols-2">
               {commandCards.map(card => (
-                <article key={card.eyebrow} className="landing-ai-card min-w-0! flex h-full flex-col">
+                <article
+                  key={card.eyebrow}
+                  className="landing-ai-card min-w-0! flex h-full flex-col"
+                >
                   <div className="flex items-center gap-3">
                     <span className="inline-flex size-10 items-center justify-center rounded-2xl bg-black/5 text-(--text)">
                       <HugeiconsIcon icon={CommandLineIcon} size={18} strokeWidth={1.75} />
