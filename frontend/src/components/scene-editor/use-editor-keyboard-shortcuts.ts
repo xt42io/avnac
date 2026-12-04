@@ -9,10 +9,14 @@ import {
 
 import { type AvnacDocument, cloneAvnacDocument } from '../../lib/avnac-scene'
 import type { LayerReorderKind } from '../../scene-engine/primitives'
+import type { PopoverShapeKind } from '../shapes-popover'
+import { toolShortcutFromKeyEvent } from './editor-tool-shortcuts'
 
 type AsyncCommand = () => void | Promise<void>
 
 type UseEditorKeyboardShortcutsArgs = {
+  addShapeFromShortcut: (kind: PopoverShapeKind) => void
+  addText: () => void
   applyingHistoryRef: MutableRefObject<boolean>
   commitTextDraft: () => void
   copyElementToClipboard: AsyncCommand
@@ -25,11 +29,14 @@ type UseEditorKeyboardShortcutsArgs = {
   onZoomFitRequest: () => void
   onZoomInRequest: () => void
   onZoomOutRequest: () => void
+  openImagePicker: () => void
   pasteFromClipboard: AsyncCommand
   reorderSelectionLayers: (kind: LayerReorderKind) => void
   setDoc: Dispatch<SetStateAction<AvnacDocument>>
   setShortcutsOpen: (open: boolean) => void
   shortcutScopeRef: RefObject<HTMLElement | null>
+  /** Single-key tool shortcuts only run once the editor is ready, like the toolbar buttons. */
+  toolShortcutsEnabled: boolean
   ungroupSelection: () => void
 }
 
@@ -55,7 +62,14 @@ function hasNativeTextSelection(): boolean {
   return !!selection && !selection.isCollapsed && selection.toString().length > 0
 }
 
+/** The vector board and other dialogs have their own keys (e.g. R and O in the vector board). */
+function isModalDialogOpen(): boolean {
+  return document.querySelector('[aria-modal="true"]') !== null
+}
+
 export function useEditorKeyboardShortcuts({
+  addShapeFromShortcut,
+  addText,
   applyingHistoryRef,
   commitTextDraft,
   copyElementToClipboard,
@@ -68,11 +82,13 @@ export function useEditorKeyboardShortcuts({
   onZoomFitRequest,
   onZoomInRequest,
   onZoomOutRequest,
+  openImagePicker,
   pasteFromClipboard,
   reorderSelectionLayers,
   setDoc,
   setShortcutsOpen,
   shortcutScopeRef,
+  toolShortcutsEnabled,
   ungroupSelection,
 }: UseEditorKeyboardShortcutsArgs) {
   const shortcutScopeActiveRef = useRef(false)
@@ -122,6 +138,16 @@ export function useEditorKeyboardShortcuts({
         return
       }
       if (!useEditorShortcuts) return
+      const toolShortcut = toolShortcutFromKeyEvent(e)
+      if (toolShortcut) {
+        if (!toolShortcutsEnabled || isModalDialogOpen()) return
+        e.preventDefault()
+        const { action } = toolShortcut
+        if (action.kind === 'text') addText()
+        else if (action.kind === 'image') openImagePicker()
+        else addShapeFromShortcut(action.shape)
+        return
+      }
       const mod = e.metaKey || e.ctrlKey
       if (mod && e.key.toLowerCase() === 'z') {
         e.preventDefault()
@@ -212,6 +238,8 @@ export function useEditorKeyboardShortcuts({
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
   }, [
+    addShapeFromShortcut,
+    addText,
     applyingHistoryRef,
     commitTextDraft,
     copyElementToClipboard,
@@ -224,11 +252,13 @@ export function useEditorKeyboardShortcuts({
     onZoomFitRequest,
     onZoomInRequest,
     onZoomOutRequest,
+    openImagePicker,
     pasteFromClipboard,
     reorderSelectionLayers,
     setDoc,
     setShortcutsOpen,
     shortcutScopeRef,
+    toolShortcutsEnabled,
     ungroupSelection,
   ])
 }

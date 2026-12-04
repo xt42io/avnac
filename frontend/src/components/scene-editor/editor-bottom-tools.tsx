@@ -13,6 +13,7 @@ import ShapesPopover, {
   type ShapesQuickAddKind,
 } from '../shapes-popover'
 import { Button, IconButton, Toolbar, ToolbarGroup } from '../ui'
+import { shortcutKeyForShape, shortcutKeyForTool, withShortcutHint } from './editor-tool-shortcuts'
 
 export function EditorBottomTools({
   addShapeFromKind,
@@ -47,6 +48,11 @@ export function EditorBottomTools({
   shapesQuickAddKind: ShapesQuickAddKind
   zoomPercent: number | null
 }) {
+  const quickAddShape = shapesQuickAddKind === 'generic' ? 'rect' : shapesQuickAddKind
+  const quickAddShapeKey = shortcutKeyForShape(quickAddShape)
+  const textKey = shortcutKeyForTool('text')
+  const imageKey = shortcutKeyForTool('image')
+
   return (
     <>
       <div className="pointer-events-auto absolute bottom-[max(0.5rem,env(safe-area-inset-bottom,0px))] right-3 z-30 sm:right-4">
@@ -69,11 +75,10 @@ export function EditorBottomTools({
               variant="ghost"
               size="xs"
               className="min-w-[2.5rem] rounded-full px-2"
-              onClick={() =>
-                addShapeFromKind(shapesQuickAddKind === 'generic' ? 'rect' : shapesQuickAddKind)
-              }
+              onClick={() => addShapeFromKind(quickAddShape)}
               aria-label="Add shape"
-              title="Add shape"
+              aria-keyshortcuts={quickAddShapeKey}
+              title={withShortcutHint('Add shape', quickAddShapeKey)}
               iconBefore={
                 <HugeiconsIcon
                   icon={iconForShapesQuickAdd(shapesQuickAddKind)}
@@ -112,6 +117,8 @@ export function EditorBottomTools({
             className="rounded-lg"
             onClick={addText}
             strokeWidth={1.75}
+            aria-keyshortcuts={textKey}
+            title={withShortcutHint('Add text', textKey)}
           />
           <IconButton
             icon={Image01Icon}
@@ -121,6 +128,8 @@ export function EditorBottomTools({
             className="rounded-lg"
             onClick={() => imageInputRef.current?.click()}
             strokeWidth={1.75}
+            aria-keyshortcuts={imageKey}
+            title={withShortcutHint('Add image', imageKey)}
           />
           <IconButton
             icon={HelpCircleIcon}

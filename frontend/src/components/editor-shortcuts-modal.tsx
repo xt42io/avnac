@@ -1,9 +1,11 @@
 import { Cancel01Icon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
+import { EDITOR_TOOL_SHORTCUTS } from './scene-editor/editor-tool-shortcuts'
 
 type ShortcutRow = { keys: string; action: string }
 
 const ROWS: ShortcutRow[] = [
+  ...EDITOR_TOOL_SHORTCUTS.map(({ key, label }) => ({ keys: key, action: label })),
   { keys: 'Cmd/Ctrl + Z', action: 'Undo' },
   { keys: 'Cmd/Ctrl + Shift + Z', action: 'Redo' },
   { keys: 'Cmd/Ctrl + G', action: 'Group selection' },
