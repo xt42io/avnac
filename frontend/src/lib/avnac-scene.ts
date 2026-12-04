@@ -243,7 +243,7 @@ function legacyStrokeWidth(raw: Record<string, unknown>, fallback: number, min =
   return Math.max(min, base * legacyStrokeScale(raw))
 }
 
-function cloneBgValue(value: BgValue): BgValue {
+export function cloneBgValue(value: BgValue): BgValue {
   return value.type === 'solid'
     ? { ...value }
     : {

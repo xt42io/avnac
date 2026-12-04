@@ -69,6 +69,7 @@ import {
   sceneTextLineHeight,
 } from '../lib/avnac-scene-render'
 import { averageShadowUi, DEFAULT_SHADOW_UI, type ShadowUi } from '../lib/avnac-shadow'
+import { applySceneStyle, extractSceneStyle, type SceneStyle } from '../lib/avnac-style-clipboard'
 import {
   AVNAC_VECTOR_BOARD_DRAG_MIME,
   type VectorBoardDocument,
@@ -501,6 +502,7 @@ const SceneEditor = forwardRef<SceneEditorHandle, SceneEditorProps>(function Sce
   const [imageRemovalUnavailableOpen, setImageRemovalUnavailableOpen] = useState(false)
   const [exportError, setExportError] = useState<string | null>(null)
   const [contextMenu, setContextMenu] = useState<EditorContextMenuState | null>(null)
+  const [copiedStyle, setCopiedStyle] = useState<SceneStyle | null>(null)
   const [textEditingId, setTextEditingId] = useState<string | null>(null)
   const [textDraft, setTextDraft] = useState('')
   const [backgroundActive, setBackgroundActive] = useState(false)
@@ -1276,6 +1278,25 @@ const SceneEditor = forwardRef<SceneEditorHandle, SceneEditorProps>(function Sce
   const toggleElementLock = useCallback(() => {
     updateSelectedObjects(obj => ({ ...obj, locked: !elementToolbarLockedDisplay }))
   }, [elementToolbarLockedDisplay, updateSelectedObjects])
+
+  const copyStyle = useCallback(() => {
+    if (!selectedSingle) return
+    setCopiedStyle(extractSceneStyle(selectedSingle))
+  }, [selectedSingle])
+
+  const pasteStyle = useCallback(() => {
+    if (!copiedStyle || selectedIds.length === 0) return
+    if (copiedStyle.text) void loadGoogleFontFamily(copiedStyle.text.fontFamily)
+    updateSelectedObjects(obj => {
+      if (obj.locked) return obj
+      const next = applySceneStyle(obj, copiedStyle)
+      if (next.type === 'text' && copiedStyle.text) {
+        const layout = layoutSceneText(next)
+        next.height = Math.max(layout.height, next.fontSize * sceneTextLineHeight(next))
+      }
+      return next
+    })
+  }, [copiedStyle, selectedIds.length, updateSelectedObjects])
 
   const groupSelection = useCallback(() => {
     const picked = doc.objects.filter(obj => selectedIds.includes(obj.id))
@@ -2326,6 +2347,7 @@ const SceneEditor = forwardRef<SceneEditorHandle, SceneEditorProps>(function Sce
         sceneX: pt.x,
         sceneY: pt.y,
         hasSelection: selectedIds.length > 0,
+        singleSelection: selectedIds.length === 1,
         pageId: clickedPageId,
         showPageActions: Boolean(clickedPage) && !clickedObject,
         locked: elementToolbarLockedDisplay,
@@ -2504,6 +2526,7 @@ const SceneEditor = forwardRef<SceneEditorHandle, SceneEditorProps>(function Sce
     applyingHistoryRef,
     commitTextDraft,
     copyElementToClipboard,
+    copyStyle,
     deleteSelection,
     duplicateElement,
     groupSelection,
@@ -2514,6 +2537,7 @@ const SceneEditor = forwardRef<SceneEditorHandle, SceneEditorProps>(function Sce
     onZoomInRequest,
     onZoomOutRequest,
     pasteFromClipboard,
+    pasteStyle,
     reorderSelectionLayers,
     setDoc,
     setShortcutsOpen,
@@ -2780,11 +2804,13 @@ const SceneEditor = forwardRef<SceneEditorHandle, SceneEditorProps>(function Sce
             contextMenu={contextMenu}
             onClose={closeContextMenu}
             onCopy={() => void copyElementToClipboard()}
+            onCopyStyle={copyStyle}
             onDelete={deleteSelection}
             onDeletePage={deletePage}
             onDuplicate={() => void duplicateElement()}
             onDuplicatePage={duplicatePage}
             onPaste={point => void pasteFromClipboard(point)}
+            onPasteStyle={copiedStyle ? pasteStyle : undefined}
             onToggleLock={toggleElementLock}
           />
 

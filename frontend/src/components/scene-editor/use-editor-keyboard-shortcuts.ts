@@ -16,6 +16,7 @@ type UseEditorKeyboardShortcutsArgs = {
   applyingHistoryRef: MutableRefObject<boolean>
   commitTextDraft: () => void
   copyElementToClipboard: AsyncCommand
+  copyStyle: () => void
   deleteSelection: () => void
   duplicateElement: AsyncCommand
   groupSelection: () => void
@@ -26,6 +27,7 @@ type UseEditorKeyboardShortcutsArgs = {
   onZoomInRequest: () => void
   onZoomOutRequest: () => void
   pasteFromClipboard: AsyncCommand
+  pasteStyle: () => void
   reorderSelectionLayers: (kind: LayerReorderKind) => void
   setDoc: Dispatch<SetStateAction<AvnacDocument>>
   setShortcutsOpen: (open: boolean) => void
@@ -59,6 +61,7 @@ export function useEditorKeyboardShortcuts({
   applyingHistoryRef,
   commitTextDraft,
   copyElementToClipboard,
+  copyStyle,
   deleteSelection,
   duplicateElement,
   groupSelection,
@@ -69,6 +72,7 @@ export function useEditorKeyboardShortcuts({
   onZoomInRequest,
   onZoomOutRequest,
   pasteFromClipboard,
+  pasteStyle,
   reorderSelectionLayers,
   setDoc,
   setShortcutsOpen,
@@ -141,6 +145,20 @@ export function useEditorKeyboardShortcuts({
         e.preventDefault()
         void duplicateElement()
         return
+      }
+      if (mod && e.altKey && !e.shiftKey) {
+        // e.code too: with Option held, macOS reports e.key as 'ç' and '√'.
+        const key = e.key.toLowerCase()
+        if (e.code === 'KeyC' || key === 'c') {
+          e.preventDefault()
+          copyStyle()
+          return
+        }
+        if (e.code === 'KeyV' || key === 'v') {
+          e.preventDefault()
+          pasteStyle()
+          return
+        }
       }
       if (mod && e.key.toLowerCase() === 'c') {
         if (hasNativeTextSelection()) return
@@ -215,6 +233,7 @@ export function useEditorKeyboardShortcuts({
     applyingHistoryRef,
     commitTextDraft,
     copyElementToClipboard,
+    copyStyle,
     deleteSelection,
     duplicateElement,
     groupSelection,
@@ -225,6 +244,7 @@ export function useEditorKeyboardShortcuts({
     onZoomInRequest,
     onZoomOutRequest,
     pasteFromClipboard,
+    pasteStyle,
     reorderSelectionLayers,
     setDoc,
     setShortcutsOpen,
