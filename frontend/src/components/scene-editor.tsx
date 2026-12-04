@@ -809,21 +809,6 @@ const SceneEditor = forwardRef<SceneEditorHandle, SceneEditorProps>(function Sce
     [selectedIds],
   )
 
-  // Locked objects don't flip, just as they can't be dragged, resized or rotated.
-  const flipSelection = useCallback(
-    (axis: SceneFlipAxis) => {
-      setDoc(prev => {
-        const ids = new Set(selectedIds)
-        const targets = prev.objects.filter(obj => ids.has(obj.id) && !obj.locked)
-        if (targets.length === 0) return prev
-        const flipped = new Map(flipSceneObjects(targets, axis).map(obj => [obj.id, obj]))
-        return { ...prev, objects: prev.objects.map(obj => flipped.get(obj.id) ?? obj) }
-      })
-      setSelectionRev(n => n + 1)
-    },
-    [selectedIds],
-  )
-
   const pushSelectionToTop = useCallback((ids: string[]) => {
     setSelectedIds(ids)
     setSelectionRev(n => n + 1)
@@ -1388,6 +1373,21 @@ const SceneEditor = forwardRef<SceneEditorHandle, SceneEditorProps>(function Sce
       }))
     },
     [updateSelectedObjects],
+  )
+
+  // Locked objects don't flip, just as they can't be dragged, resized or rotated.
+  const flipSelection = useCallback(
+    (axis: SceneFlipAxis) => {
+      setDoc(prev => {
+        const ids = new Set(selectedIds)
+        const targets = prev.objects.filter(obj => ids.has(obj.id) && !obj.locked)
+        if (targets.length === 0) return prev
+        const flipped = new Map(flipSceneObjects(targets, axis).map(obj => [obj.id, obj]))
+        return { ...prev, objects: prev.objects.map(obj => flipped.get(obj.id) ?? obj) }
+      })
+      setSelectionRev(n => n + 1)
+    },
+    [selectedIds],
   )
 
   const applyRectCornerRadius = useCallback(
