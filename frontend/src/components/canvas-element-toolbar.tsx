@@ -23,6 +23,7 @@ import {
 } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
+  type ComponentPropsWithoutRef,
   type CSSProperties,
   forwardRef,
   type MutableRefObject,
@@ -34,10 +35,8 @@ import {
   useRef,
   useState,
 } from 'react'
-import {
-  measureHorizontalFlyoutInContainer,
-  useContainedHorizontalPopoverPlacement,
-} from '../hooks/use-viewport-aware-popover'
+import { createPortal } from 'react-dom'
+import { measureHorizontalFlyoutInContainer } from '../hooks/use-viewport-aware-popover'
 import {
   FloatingToolbarDivider,
   FloatingToolbarShell,
@@ -52,6 +51,50 @@ export type CanvasSpacingAxis = 'horizontal' | 'vertical'
 type CanvasGroupSpacingValues = Record<CanvasSpacingAxis, number | null>
 
 const VIEWPORT_CONTAIN_PAD = 8
+/** Gap between the toolbar and the More options menu (Tailwind `mt-1.5`). */
+const MORE_MENU_GAP = 6
+
+/**
+ * A div rendered into <body>. The element toolbar lives inside the canvas, whose stacking
+ * contexts would otherwise keep its menus under the zoom control and the bottom toolbar.
+ */
+const BodyPortalDiv = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<'div'>>(
+  function BodyPortalDiv(props, ref) {
+    return createPortal(<div ref={ref} {...props} />, document.body)
+  },
+)
+
+/**
+ * Like `measureHorizontalFlyoutInContainer`, but measures the panel where it sits before its
+ * current shift, so measuring again after a move doesn't undo the last correction.
+ */
+function measureUnshiftedFlyout(container: HTMLElement, panel: HTMLElement) {
+  const transform = panel.style.transform
+  panel.style.transform = ''
+  const shift = measureHorizontalFlyoutInContainer(container, panel)
+  panel.style.transform = transform
+  return shift
+}
+
+/** Gap between a menu row and its side flyout (Tailwind `ml-1.5`). */
+const SIDE_FLYOUT_GAP = 6
+
+/**
+ * Placement for a side flyout (`left-full` of its menu row): on the right when it fits in the
+ * container, otherwise on the left of the menu instead of being pushed back over it.
+ */
+function measureSideFlyout(container: HTMLElement, panel: HTMLElement) {
+  const shift = measureUnshiftedFlyout(container, panel)
+  const row = panel.parentElement
+  if (shift.shiftX >= 0 || !row) return shift
+  const transform = panel.style.transform
+  panel.style.transform = ''
+  const panelRect = panel.getBoundingClientRect()
+  panel.style.transform = transform
+  const leftSideLeft = row.getBoundingClientRect().left - SIDE_FLYOUT_GAP - panelRect.width
+  if (leftSideLeft < container.getBoundingClientRect().left + VIEWPORT_CONTAIN_PAD) return shift
+  return { shiftX: leftSideLeft - panelRect.left, shiftY: shift.shiftY }
+}
 const GROUP_SPACING_STEP = 4
 const GROUP_SPACING_MAX = 4000
 
@@ -246,12 +289,10 @@ const CanvasElementToolbar = forwardRef<HTMLDivElement, CanvasElementToolbarProp
     const alignElementsFlyoutRef = useRef<HTMLDivElement>(null)
     const alignPageFlyoutRef = useRef<HTMLDivElement>(null)
     const spacingFlyoutRef = useRef<HTMLDivElement>(null)
-    const pickMorePanel = useCallback(() => morePanelRef.current, [])
-    const morePopoverShift = useContainedHorizontalPopoverPlacement(
-      moreOpen,
-      viewportRef,
-      pickMorePanel,
-    )
+    const moreButtonRef = useRef<HTMLButtonElement>(null)
+    /** Screen position of the More options menu (it's fixed in <body>): under the More button. */
+    const [morePanelPos, setMorePanelPos] = useState<{ left: number; top: number } | null>(null)
+    const [morePopoverShift, setMorePopoverShift] = useState({ x: 0, y: 0 })
     const [alignElementsFlyoutShift, setAlignElementsFlyoutShift] = useState({
       x: 0,
       y: 0,
@@ -355,6 +396,58 @@ const CanvasElementToolbar = forwardRef<HTMLDivElement, CanvasElementToolbarProp
       spacingOpen,
     ])
 
+    const placeMorePanel = useCallback(() => {
+      const anchor = moreButtonRef.current?.parentElement
+      if (!anchor) return
+      const r = anchor.getBoundingClientRect()
+      const next = { left: r.left, top: r.bottom + MORE_MENU_GAP }
+      setMorePanelPos(prev =>
+        prev && prev.left === next.left && prev.top === next.top ? prev : next,
+      )
+    }, [])
+
+    // Follow the toolbar: after every render (it moves with the selection and its nudge), and
+    // when the canvas scrolls or the window resizes.
+    useLayoutEffect(() => {
+      if (moreOpen) placeMorePanel()
+    })
+
+    useLayoutEffect(() => {
+      if (!moreOpen) {
+        setMorePanelPos(null)
+        return
+      }
+      window.addEventListener('resize', placeMorePanel)
+      window.addEventListener('scroll', placeMorePanel, true)
+      return () => {
+        window.removeEventListener('resize', placeMorePanel)
+        window.removeEventListener('scroll', placeMorePanel, true)
+      }
+    }, [moreOpen, placeMorePanel])
+
+    // Keep the menu inside the canvas area, as before.
+    useLayoutEffect(() => {
+      const viewport = viewportRef.current
+      const panel = morePanelRef.current
+      if (!moreOpen || !morePanelPos || !viewport || !panel) {
+        setMorePopoverShift({ x: 0, y: 0 })
+        return
+      }
+      const { shiftX, shiftY: containY } = measureUnshiftedFlyout(viewport, panel)
+      let shiftY = containY
+      // Too tall to fit below the toolbar: open above it rather than covering it.
+      const anchor = moreButtonRef.current?.parentElement?.getBoundingClientRect()
+      if (containY < 0 && anchor) {
+        const aboveTop = anchor.top - MORE_MENU_GAP - panel.offsetHeight
+        if (aboveTop >= viewport.getBoundingClientRect().top + VIEWPORT_CONTAIN_PAD) {
+          shiftY = aboveTop - morePanelPos.top
+        }
+      }
+      setMorePopoverShift(prev =>
+        prev.x === shiftX && prev.y === shiftY ? prev : { x: shiftX, y: shiftY },
+      )
+    }, [moreOpen, morePanelPos, viewportRef])
+
     useLayoutEffect(() => {
       if (!moreOpen) {
         setAlignElementsFlyoutShift({ x: 0, y: 0 })
@@ -369,7 +462,7 @@ const CanvasElementToolbar = forwardRef<HTMLDivElement, CanvasElementToolbarProp
         if (alignElementsOpen) {
           const panel = alignElementsFlyoutRef.current
           if (panel) {
-            const { shiftX, shiftY } = measureHorizontalFlyoutInContainer(viewport, panel)
+            const { shiftX, shiftY } = measureSideFlyout(viewport, panel)
             setAlignElementsFlyoutShift({ x: shiftX, y: shiftY })
           }
         } else {
@@ -378,7 +471,7 @@ const CanvasElementToolbar = forwardRef<HTMLDivElement, CanvasElementToolbarProp
         if (alignOpen) {
           const panel = alignPageFlyoutRef.current
           if (panel) {
-            const { shiftX, shiftY } = measureHorizontalFlyoutInContainer(viewport, panel)
+            const { shiftX, shiftY } = measureSideFlyout(viewport, panel)
             setAlignPageFlyoutShift({ x: shiftX, y: shiftY })
           }
         } else {
@@ -387,7 +480,7 @@ const CanvasElementToolbar = forwardRef<HTMLDivElement, CanvasElementToolbarProp
         if (spacingOpen) {
           const panel = spacingFlyoutRef.current
           if (panel) {
-            const { shiftX, shiftY } = measureHorizontalFlyoutInContainer(viewport, panel)
+            const { shiftX, shiftY } = measureSideFlyout(viewport, panel)
             setSpacingFlyoutShift({ x: shiftX, y: shiftY })
           }
         } else {
@@ -402,13 +495,21 @@ const CanvasElementToolbar = forwardRef<HTMLDivElement, CanvasElementToolbarProp
         window.removeEventListener('resize', sync)
         window.removeEventListener('scroll', sync, true)
       }
-    }, [moreOpen, alignElementsOpen, alignOpen, spacingOpen, viewportRef])
+    }, [
+      moreOpen,
+      alignElementsOpen,
+      alignOpen,
+      spacingOpen,
+      viewportRef,
+      morePanelPos,
+      morePopoverShift,
+    ])
 
     useEffect(() => {
       if (!moreOpen && !alignOpen && !alignElementsOpen && !spacingOpen) return
       const onDown = (e: MouseEvent) => {
         const t = e.target as Node
-        if (moreWrapRef.current?.contains(t)) return
+        if (moreWrapRef.current?.contains(t) || morePanelRef.current?.contains(t)) return
         setMoreOpen(false)
         setAlignOpen(false)
         setAlignElementsOpen(false)
@@ -534,6 +635,7 @@ const CanvasElementToolbar = forwardRef<HTMLDivElement, CanvasElementToolbarProp
                 <FloatingToolbarDivider />
                 <div className="relative flex items-center pr-1">
                   <button
+                    ref={moreButtonRef}
                     type="button"
                     className={floatingToolbarIconButton(moreOpen)}
                     title="More options"
@@ -549,15 +651,20 @@ const CanvasElementToolbar = forwardRef<HTMLDivElement, CanvasElementToolbarProp
                   >
                     <HugeiconsIcon icon={More01Icon} size={18} strokeWidth={1.75} />
                   </button>
-                  {moreOpen ? (
-                    <div
+                  {moreOpen && morePanelPos ? (
+                    <BodyPortalDiv
                       ref={morePanelRef}
                       role="menu"
+                      // Outside the canvas now, so mark it as editor chrome: clicks here
+                      // mustn't count as clicking away from the selection.
+                      data-avnac-chrome
                       className={[
-                        'absolute left-0 top-full z-[60] mt-1.5 min-w-[11rem] py-1',
+                        'fixed z-[60] min-w-[11rem] py-1',
                         floatingToolbarPopoverMenuClass,
                       ].join(' ')}
                       style={{
+                        left: morePanelPos.left,
+                        top: morePanelPos.top,
                         transform:
                           morePopoverShift.x !== 0 || morePopoverShift.y !== 0
                             ? `translate(${morePopoverShift.x}px, ${morePopoverShift.y}px)`
@@ -1012,7 +1119,7 @@ const CanvasElementToolbar = forwardRef<HTMLDivElement, CanvasElementToolbarProp
                           </div>
                         ) : null}
                       </div>
-                    </div>
+                    </BodyPortalDiv>
                   ) : null}
                 </div>
               </>
