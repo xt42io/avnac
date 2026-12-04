@@ -16,6 +16,7 @@ import {
 import { createPortal } from 'react-dom'
 import { useStore } from 'zustand'
 import { useViewportAwarePopoverPlacement } from '../hooks/use-viewport-aware-popover'
+import { type SceneBlendMode, sceneBlendMode, withSceneBlendMode } from '../lib/avnac-blend-mode'
 import { cloneIconSvg } from '../lib/avnac-icon'
 import {
   AVNAC_ICON_DRAG_MIME,
@@ -690,6 +691,12 @@ const SceneEditor = forwardRef<SceneEditorHandle, SceneEditorProps>(function Sce
     )
   }, [selectedObjects])
 
+  const selectionBlendMode = useMemo<SceneBlendMode | 'mixed'>(() => {
+    if (selectedObjects.length === 0) return 'normal'
+    const first = sceneBlendMode(selectedObjects[0])
+    return selectedObjects.every(obj => sceneBlendMode(obj) === first) ? first : 'mixed'
+  }, [selectedObjects])
+
   const selectionFillPaint = useMemo<BgValue | null>(() => {
     const targets = selectedObjects.filter(obj => objectSupportsFill(obj))
     if (targets.length === 0) return null
@@ -1342,6 +1349,13 @@ const SceneEditor = forwardRef<SceneEditorHandle, SceneEditorProps>(function Sce
         ...obj,
         opacity: Math.max(0, Math.min(1, opacityPct / 100)),
       }))
+    },
+    [updateSelectedObjects],
+  )
+
+  const applyBlendModeToSelection = useCallback(
+    (mode: SceneBlendMode) => {
+      updateSelectedObjects(obj => withSceneBlendMode(obj, mode))
     },
     [updateSelectedObjects],
   )
@@ -2598,6 +2612,8 @@ const SceneEditor = forwardRef<SceneEditorHandle, SceneEditorProps>(function Sce
       <TransparencyToolbarPopover
         opacityPct={selectionOpacityPct}
         onChange={applyOpacityToSelection}
+        blendMode={selectionBlendMode}
+        onBlendModeChange={applyBlendModeToSelection}
       />
       {selectionOutlineStrokeAllowed ? (
         <>

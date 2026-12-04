@@ -1,4 +1,5 @@
 import { type BgValue, bgValueToCss } from '../components/background-popover'
+import { sceneBlendMode, sceneBlendModeCompositeOperation } from './avnac-blend-mode'
 import type { AvnacDocument, SceneArrow, SceneLine, SceneObject, SceneText } from './avnac-document'
 import { iconSvgToDataUrl } from './avnac-icon'
 import { getExportSafeImageUrl } from './avnac-image-proxy'
@@ -626,12 +627,66 @@ export function renderVectorBoardDocumentToCanvas(
   }
 }
 
+/**
+ * True when the object must be drawn on its own layer to match the canvas view: it has
+ * a blend mode, or it is a group holding one (a group is an isolated stacking context
+ * there, so its children blend only with each other).
+ */
+export function sceneObjectNeedsBlendLayer(obj: SceneObject): boolean {
+  if (!obj.visible) return false
+  if (sceneBlendMode(obj) !== 'normal') return true
+  return obj.type === 'group' && obj.children.some(sceneObjectNeedsBlendLayer)
+}
+
+/**
+ * Draws the object on a layer the size of the target canvas, then composites the layer
+ * the way CSS does: filter and shadow first, then opacity, then the blend mode.
+ */
+async function drawSceneObjectOnBlendLayer(
+  ctx: CanvasRenderingContext2D,
+  obj: SceneObject,
+  vectorBoardDocs: Record<string, VectorBoardDocument>,
+): Promise<void> {
+  const layer = document.createElement('canvas')
+  layer.width = ctx.canvas.width
+  layer.height = ctx.canvas.height
+  const layerCtx = layer.getContext('2d')
+  if (!layerCtx) {
+    await drawSceneObjectContent(ctx, obj, vectorBoardDocs)
+    return
+  }
+  layerCtx.setTransform(ctx.getTransform())
+  await drawSceneObjectContent(layerCtx, { ...obj, opacity: 1 }, vectorBoardDocs)
+  ctx.save()
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.globalAlpha *= obj.opacity
+  ctx.globalCompositeOperation = sceneBlendModeCompositeOperation(sceneBlendMode(obj))
+  ctx.filter = 'none'
+  ctx.shadowColor = 'transparent'
+  ctx.drawImage(layer, 0, 0)
+  ctx.restore()
+  layer.width = 0
+  layer.height = 0
+}
+
 async function drawSceneObject(
   ctx: CanvasRenderingContext2D,
   obj: SceneObject,
   vectorBoardDocs: Record<string, VectorBoardDocument>,
 ): Promise<void> {
   if (!obj.visible) return
+  if (sceneObjectNeedsBlendLayer(obj)) {
+    await drawSceneObjectOnBlendLayer(ctx, obj, vectorBoardDocs)
+    return
+  }
+  await drawSceneObjectContent(ctx, obj, vectorBoardDocs)
+}
+
+async function drawSceneObjectContent(
+  ctx: CanvasRenderingContext2D,
+  obj: SceneObject,
+  vectorBoardDocs: Record<string, VectorBoardDocument>,
+): Promise<void> {
   ctx.save()
   ctx.globalAlpha *= obj.opacity
   applyShadow(ctx, obj)

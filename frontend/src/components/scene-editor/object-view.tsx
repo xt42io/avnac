@@ -6,6 +6,7 @@ import {
   useRef,
 } from 'react'
 
+import { sceneBlendMode } from '../../lib/avnac-blend-mode'
 import { iconSvgNodeAttrs, sceneIconPaintValue } from '../../lib/avnac-icon'
 import type { SceneArrow, SceneObject, SceneText } from '../../lib/avnac-scene'
 import {
@@ -73,6 +74,7 @@ function svgPaintUrl(id: string, value: BgValue) {
 }
 
 function objectTransformStyle(obj: SceneObject): CSSProperties {
+  const blendMode = sceneBlendMode(obj)
   return {
     position: 'absolute',
     left: obj.x,
@@ -83,6 +85,9 @@ function objectTransformStyle(obj: SceneObject): CSSProperties {
     transformOrigin: 'center center',
     opacity: obj.opacity,
     filter: objectFilterCss(obj),
+    // Blends with the artboard (a stacking context via its scale transform) or, inside a
+    // group, only with the group's other children (the group's rotate transform isolates it).
+    mixBlendMode: blendMode === 'normal' ? undefined : blendMode,
     overflow: 'visible',
   }
 }
