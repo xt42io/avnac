@@ -146,7 +146,7 @@ export async function idbPutDocument(
         updatedAt: Date.now(),
         document,
         name,
-      } satisfies AvnacEditorIdbRecord)
+      } satisfies StoredAvnacEditorIdbRecord)
     })
   } finally {
     db.close()

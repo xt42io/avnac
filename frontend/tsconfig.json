@@ -1,5 +1,8 @@
 {
   "include": ["**/*.ts", "**/*.tsx"],
+  // The *.pro.ts icon modules import the optional, licensed @hugeicons-pro package. Nothing
+  // imports them; vite.config.ts aliases them in only when that package is installed.
+  "exclude": ["node_modules", "src/**/*.pro.ts"],
   "compilerOptions": {
     "target": "ES2022",
     "jsx": "react-jsx",

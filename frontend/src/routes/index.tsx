@@ -4,9 +4,9 @@ import {
   GeometricShapes02Icon,
   Image01Icon,
   TextBoldIcon,
-} from "@hugeicons/core-free-icons";
-import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+} from '@hugeicons/core-free-icons'
+import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import {
   motion,
   useInView,
@@ -14,140 +14,133 @@ import {
   useScroll,
   useSpring,
   useTransform,
-} from "motion/react";
-import { usePostHog } from "posthog-js/react";
-import {
-  type CSSProperties,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import doodleSvgRaw from "../assets/doodle.svg?raw";
-import NewCanvasDialog from "../components/new-canvas-dialog";
-import { idbListDocuments } from "../lib/avnac-editor-idb";
+} from 'motion/react'
+import { usePostHog } from 'posthog-js/react'
+import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import doodleSvgRaw from '../assets/doodle.svg?raw'
+import NewCanvasDialog from '../components/new-canvas-dialog'
+import { idbListDocuments } from '../lib/avnac-editor-idb'
 
-export const Route = createFileRoute("/")({ component: Landing });
+export const Route = createFileRoute('/')({ component: Landing })
 
 type Sticker = {
-  id: string;
-  src: string;
-  label: string;
-  rotation: number;
-  size: string;
+  id: string
+  src: string
+  label: string
+  rotation: number
+  size: string
   desktop: {
-    x: number;
-    y: number;
-  };
+    x: number
+    y: number
+  }
   mobile: {
-    x: number;
-    y: number;
-  };
-};
+    x: number
+    y: number
+  }
+}
 
 const initialStickers: Sticker[] = [
   {
-    id: "sunflower",
-    src: "/stickers/sunflower-badge.webp",
-    label: "Sunflower sticker",
+    id: 'sunflower',
+    src: '/stickers/sunflower-badge.webp',
+    label: 'Sunflower sticker',
     rotation: 6,
-    size: "clamp(5.6rem, 10.8vw, 8.8rem)",
+    size: 'clamp(5.6rem, 10.8vw, 8.8rem)',
     desktop: { x: 74, y: 12 },
     mobile: { x: 37, y: 15 },
   },
   {
-    id: "star",
-    src: "/stickers/shooting-star-badge.webp",
-    label: "Shooting star sticker",
+    id: 'star',
+    src: '/stickers/shooting-star-badge.webp',
+    label: 'Shooting star sticker',
     rotation: -7,
-    size: "clamp(4.4rem, 8.8vw, 7.4rem)",
+    size: 'clamp(4.4rem, 8.8vw, 7.4rem)',
     desktop: { x: 9, y: 12 },
     mobile: { x: 7, y: 16 },
   },
   {
-    id: "pineapple",
-    src: "/stickers/pineapple.webp",
-    label: "Pineapple sticker",
+    id: 'pineapple',
+    src: '/stickers/pineapple.webp',
+    label: 'Pineapple sticker',
     rotation: 7,
-    size: "clamp(5.4rem, 11.2vw, 9.1rem)",
+    size: 'clamp(5.4rem, 11.2vw, 9.1rem)',
     desktop: { x: 77, y: 70 },
     mobile: { x: 68, y: 74 },
   },
   {
-    id: "donut",
-    src: "/stickers/donut.webp",
-    label: "Donut sticker",
+    id: 'donut',
+    src: '/stickers/donut.webp',
+    label: 'Donut sticker',
     rotation: -8,
-    size: "clamp(4.9rem, 9.6vw, 8rem)",
+    size: 'clamp(4.9rem, 9.6vw, 8rem)',
     desktop: { x: 16, y: 73 },
     mobile: { x: 8, y: 76 },
   },
   {
-    id: "lollipop",
-    src: "/stickers/lollipop.webp",
-    label: "Lollipop sticker",
+    id: 'lollipop',
+    src: '/stickers/lollipop.webp',
+    label: 'Lollipop sticker',
     rotation: 12,
-    size: "clamp(4.1rem, 8vw, 6.5rem)",
+    size: 'clamp(4.1rem, 8vw, 6.5rem)',
     desktop: { x: 80, y: 45 },
     mobile: { x: 72, y: 15 },
   },
   {
-    id: "leaf",
-    src: "/stickers/leaf.webp",
-    label: "Leaf sticker",
+    id: 'leaf',
+    src: '/stickers/leaf.webp',
+    label: 'Leaf sticker',
     rotation: -11,
-    size: "clamp(4rem, 7.8vw, 6.2rem)",
+    size: 'clamp(4rem, 7.8vw, 6.2rem)',
     desktop: { x: 11, y: 47 },
     mobile: { x: 40, y: 77 },
   },
-];
+]
 
 type EssentialTool = {
-  name: string;
-  note: string;
-  icon: IconSvgElement;
-  accent: string;
-  accentSoft: string;
-};
+  name: string
+  note: string
+  icon: IconSvgElement
+  accent: string
+  accentSoft: string
+}
 
 const essentialTools: EssentialTool[] = [
   {
-    name: "Text",
-    note: "Type, hierarchy, and alignment.",
+    name: 'Text',
+    note: 'Type, hierarchy, and alignment.',
     icon: TextBoldIcon,
-    accent: "#ef8b74",
-    accentSoft: "rgba(239, 139, 116, 0.22)",
+    accent: '#ef8b74',
+    accentSoft: 'rgba(239, 139, 116, 0.22)',
   },
   {
-    name: "Shapes",
-    note: "Clean primitives for quick composition.",
+    name: 'Shapes',
+    note: 'Clean primitives for quick composition.',
     icon: GeometricShapes02Icon,
-    accent: "#f0a74b",
-    accentSoft: "rgba(240, 167, 75, 0.22)",
+    accent: '#f0a74b',
+    accentSoft: 'rgba(240, 167, 75, 0.22)',
   },
   {
-    name: "Images",
-    note: "Drop in assets and build around them.",
+    name: 'Images',
+    note: 'Drop in assets and build around them.',
     icon: Image01Icon,
-    accent: "#89a36f",
-    accentSoft: "rgba(137, 163, 111, 0.2)",
+    accent: '#89a36f',
+    accentSoft: 'rgba(137, 163, 111, 0.2)',
   },
   {
-    name: "Crop",
-    note: "Trim the frame without losing the energy.",
+    name: 'Crop',
+    note: 'Trim the frame without losing the energy.',
     icon: CropIcon,
-    accent: "#5d9bc7",
-    accentSoft: "rgba(93, 155, 199, 0.2)",
+    accent: '#5d9bc7',
+    accentSoft: 'rgba(93, 155, 199, 0.2)',
   },
   {
-    name: "Export",
-    note: "Push the final image out when it lands.",
+    name: 'Export',
+    note: 'Push the final image out when it lands.',
     icon: FileExportIcon,
-    accent: "#f17f8f",
-    accentSoft: "rgba(241, 127, 143, 0.18)",
+    accent: '#f17f8f',
+    accentSoft: 'rgba(241, 127, 143, 0.18)',
   },
-];
+]
 
 // const magicPromptExamples = [
 //   "Turn this into a bold festival flyer with tighter spacing.",
@@ -174,239 +167,222 @@ const essentialTools: EssentialTool[] = [
 // ];
 
 type DragState = {
-  mode: "drag" | "rotate";
-  id: string;
-  pointerId: number;
-  startClientX: number;
-  startClientY: number;
-  startLeft: number;
-  startTop: number;
-  startRotation: number;
-  centerX: number;
-  centerY: number;
-  startPointerAngle: number;
-  width: number;
-  height: number;
-};
+  mode: 'drag' | 'rotate'
+  id: string
+  pointerId: number
+  startClientX: number
+  startClientY: number
+  startLeft: number
+  startTop: number
+  startRotation: number
+  centerX: number
+  centerY: number
+  startPointerAngle: number
+  width: number
+  height: number
+}
 
 function clamp(value: number, min: number, max: number) {
-  return Math.min(Math.max(value, min), max);
+  return Math.min(Math.max(value, min), max)
 }
 
 function radiansToDegrees(value: number) {
-  return (value * 180) / Math.PI;
+  return (value * 180) / Math.PI
 }
 
 function useCompactHeroStickerLayout() {
   const [compact, setCompact] = useState(() =>
-    typeof window !== "undefined"
-      ? window.matchMedia("(max-width: 640px)").matches
-      : false,
-  );
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 640px)').matches : false,
+  )
 
   useEffect(() => {
-    const media = window.matchMedia("(max-width: 640px)");
-    const update = () => setCompact(media.matches);
-    update();
-    media.addEventListener?.("change", update);
-    return () => media.removeEventListener?.("change", update);
-  }, []);
+    const media = window.matchMedia('(max-width: 640px)')
+    const update = () => setCompact(media.matches)
+    update()
+    media.addEventListener?.('change', update)
+    return () => media.removeEventListener?.('change', update)
+  }, [])
 
-  return compact;
+  return compact
 }
 
 function Landing() {
-  const navigate = Route.useNavigate();
-  const [newCanvasOpen, setNewCanvasOpen] = useState(false);
-  const [savedFileCount, setSavedFileCount] = useState<number | null>(null);
-  const [stickers, setStickers] = useState(initialStickers);
-  const [activeStickerId, setActiveStickerId] = useState<string | null>(null);
-  const [activeToolIndex, setActiveToolIndex] = useState(0);
-  const posthog = usePostHog();
-  const stickerLayerRef = useRef<HTMLDivElement | null>(null);
-  const toolsSectionRef = useRef<HTMLDivElement | null>(null);
-  const vectorsSectionRef = useRef<HTMLElement | null>(null);
-  const dragStateRef = useRef<DragState | null>(null);
-  const activeToolIndexRef = useRef(0);
-  const compactHeroStickerLayout = useCompactHeroStickerLayout();
+  const navigate = Route.useNavigate()
+  const [newCanvasOpen, setNewCanvasOpen] = useState(false)
+  const [savedFileCount, setSavedFileCount] = useState<number | null>(null)
+  const [stickers, setStickers] = useState(initialStickers)
+  const [activeStickerId, setActiveStickerId] = useState<string | null>(null)
+  const [activeToolIndex, setActiveToolIndex] = useState(0)
+  const posthog = usePostHog()
+  const stickerLayerRef = useRef<HTMLDivElement | null>(null)
+  const toolsSectionRef = useRef<HTMLDivElement | null>(null)
+  const vectorsSectionRef = useRef<HTMLElement | null>(null)
+  const dragStateRef = useRef<DragState | null>(null)
+  const activeToolIndexRef = useRef(0)
+  const compactHeroStickerLayout = useCompactHeroStickerLayout()
   const vectorsInView = useInView(vectorsSectionRef, {
     once: true,
     amount: 0.35,
-  });
+  })
   const { scrollYProgress } = useScroll({
     target: toolsSectionRef,
-    offset: ["start start", "end end"],
-  });
+    offset: ['start start', 'end end'],
+  })
   const smoothToolsProgress = useSpring(scrollYProgress, {
     stiffness: 210,
     damping: 32,
     mass: 0.22,
-  });
+  })
   const trackX = useTransform(
     smoothToolsProgress,
     [0, 1],
-    ["0%", `-${((essentialTools.length - 1) * 100) / essentialTools.length}%`],
-  );
+    ['0%', `-${((essentialTools.length - 1) * 100) / essentialTools.length}%`],
+  )
 
   useEffect(() => {
-    let cancelled = false;
+    let cancelled = false
     void idbListDocuments()
-      .then((docs) => {
-        if (!cancelled) setSavedFileCount(docs.length);
+      .then(docs => {
+        if (!cancelled) setSavedFileCount(docs.length)
       })
       .catch(() => {
-        if (!cancelled) setSavedFileCount(null);
-      });
+        if (!cancelled) setSavedFileCount(null)
+      })
     return () => {
-      cancelled = true;
-    };
-  }, []);
+      cancelled = true
+    }
+  }, [])
 
-  useMotionValueEvent(smoothToolsProgress, "change", (latest) => {
+  useMotionValueEvent(smoothToolsProgress, 'change', latest => {
     const nextIndex = Math.min(
       essentialTools.length - 1,
-      Math.max(
-        0,
-        Math.round(latest * Math.max(essentialTools.length - 1, 1)),
-      ),
-    );
-    const previousIndex = activeToolIndexRef.current;
+      Math.max(0, Math.round(latest * Math.max(essentialTools.length - 1, 1))),
+    )
+    const previousIndex = activeToolIndexRef.current
     if (nextIndex === previousIndex) {
-      return;
+      return
     }
-    activeToolIndexRef.current = nextIndex;
-    setActiveToolIndex(nextIndex);
-  });
+    activeToolIndexRef.current = nextIndex
+    setActiveToolIndex(nextIndex)
+  })
 
-  const updateStickerPosition = useCallback((
-    stickerId: string,
-    clientX: number,
-    clientY: number,
-  ) => {
-    const layer = stickerLayerRef.current;
-    const dragState = dragStateRef.current;
-    if (!layer || !dragState || dragState.id !== stickerId) {
-      return;
-    }
+  const updateStickerPosition = useCallback(
+    (stickerId: string, clientX: number, clientY: number) => {
+      const layer = stickerLayerRef.current
+      const dragState = dragStateRef.current
+      if (!layer || !dragState || dragState.id !== stickerId) {
+        return
+      }
 
-    if (dragState.mode === "rotate") {
-      const pointerAngle = Math.atan2(
-        clientY - dragState.centerY,
-        clientX - dragState.centerX,
-      );
-      const rotation =
-        dragState.startRotation +
-        radiansToDegrees(pointerAngle - dragState.startPointerAngle);
+      if (dragState.mode === 'rotate') {
+        const pointerAngle = Math.atan2(clientY - dragState.centerY, clientX - dragState.centerX)
+        const rotation =
+          dragState.startRotation + radiansToDegrees(pointerAngle - dragState.startPointerAngle)
 
-      setStickers((current) =>
-        current.map((sticker) =>
-          sticker.id === stickerId ? { ...sticker, rotation } : sticker,
+        setStickers(current =>
+          current.map(sticker => (sticker.id === stickerId ? { ...sticker, rotation } : sticker)),
+        )
+        return
+      }
+
+      const layerRect = layer.getBoundingClientRect()
+      const positionKey = compactHeroStickerLayout ? 'mobile' : 'desktop'
+      const nextLeft = clamp(
+        dragState.startLeft + (clientX - dragState.startClientX),
+        0,
+        Math.max(layerRect.width - dragState.width, 0),
+      )
+      const nextTop = clamp(
+        dragState.startTop + (clientY - dragState.startClientY),
+        0,
+        Math.max(layerRect.height - dragState.height, 0),
+      )
+
+      setStickers(current =>
+        current.map(sticker =>
+          sticker.id === stickerId
+            ? {
+                ...sticker,
+                [positionKey]: {
+                  x: (nextLeft / Math.max(layerRect.width, 1)) * 100,
+                  y: (nextTop / Math.max(layerRect.height, 1)) * 100,
+                },
+              }
+            : sticker,
         ),
-      );
-      return;
-    }
-
-    const layerRect = layer.getBoundingClientRect();
-    const positionKey = compactHeroStickerLayout ? "mobile" : "desktop";
-    const nextLeft = clamp(
-      dragState.startLeft + (clientX - dragState.startClientX),
-      0,
-      Math.max(layerRect.width - dragState.width, 0),
-    );
-    const nextTop = clamp(
-      dragState.startTop + (clientY - dragState.startClientY),
-      0,
-      Math.max(layerRect.height - dragState.height, 0),
-    );
-
-    setStickers((current) =>
-      current.map((sticker) =>
-        sticker.id === stickerId
-          ? {
-              ...sticker,
-              [positionKey]: {
-                x: (nextLeft / Math.max(layerRect.width, 1)) * 100,
-                y: (nextTop / Math.max(layerRect.height, 1)) * 100,
-              },
-            }
-          : sticker,
-      ),
-    );
-  }, [compactHeroStickerLayout]);
+      )
+    },
+    [compactHeroStickerLayout],
+  )
 
   const endDrag = (pointerId: number, target: EventTarget | null) => {
     if (dragStateRef.current?.pointerId !== pointerId) {
-      return;
+      return
     }
 
     if (target instanceof HTMLElement && target.hasPointerCapture(pointerId)) {
-      target.releasePointerCapture(pointerId);
+      target.releasePointerCapture(pointerId)
     }
 
-    dragStateRef.current = null;
-    setActiveStickerId(null);
-  };
+    dragStateRef.current = null
+    setActiveStickerId(null)
+  }
 
   const openEditor = useCallback(() => {
     void (async () => {
       try {
-        const docs = await idbListDocuments();
-        setSavedFileCount(docs.length);
-        const destination = docs.length > 0 ? "/files" : "/create";
-        posthog.capture("editor_opened", {
-          source: "landing_hero",
+        const docs = await idbListDocuments()
+        setSavedFileCount(docs.length)
+        const destination = docs.length > 0 ? '/files' : '/create'
+        posthog.capture('editor_opened', {
+          source: 'landing_hero',
           destination,
           existing_file_count: docs.length,
-        });
+        })
         if (docs.length > 0) {
-          await navigate({ to: "/files" });
-          return;
+          await navigate({ to: '/files' })
+          return
         }
       } catch (err) {
-        posthog.captureException(err);
+        posthog.captureException(err)
       }
-      setNewCanvasOpen(true);
-    })();
-  }, [navigate, posthog]);
+      setNewCanvasOpen(true)
+    })()
+  }, [navigate, posthog])
 
-  const hasSavedFiles = (savedFileCount ?? 0) > 0;
-  const primaryCtaLabel = hasSavedFiles ? "Open files" : "Open editor";
+  const hasSavedFiles = (savedFileCount ?? 0) > 0
+  const primaryCtaLabel = hasSavedFiles ? 'Open files' : 'Open editor'
   const heroBody = hasSavedFiles
-    ? "You already have saved work in this browser. Open your files and keep editing."
-    : "Avnac is an open canvas for layouts, posters, and graphics.";
-  const activeTool = essentialTools[activeToolIndex];
-  const activeToolCount = String(activeToolIndex + 1).padStart(2, "0");
-  const totalToolCount = String(essentialTools.length).padStart(2, "0");
+    ? 'You already have saved work in this browser. Open your files and keep editing.'
+    : 'Avnac is an open canvas for layouts, posters, and graphics.'
+  const activeTool = essentialTools[activeToolIndex]
+  const activeToolCount = String(activeToolIndex + 1).padStart(2, '0')
+  const totalToolCount = String(essentialTools.length).padStart(2, '0')
   const toolsShellStyle = {
-    "--tool-count": essentialTools.length,
-    "--tool-accent": activeTool.accent,
-    "--tool-accent-soft": activeTool.accentSoft,
+    '--tool-count': essentialTools.length,
+    '--tool-accent': activeTool.accent,
+    '--tool-accent-soft': activeTool.accentSoft,
     minHeight: `${essentialTools.length * 68}vh`,
-  } as CSSProperties;
+  } as CSSProperties
   const doodleMarkup = useMemo(() => {
-    let pathIndex = 0;
+    let pathIndex = 0
 
     return doodleSvgRaw
-      .replace(/<\?xml[\s\S]*?\?>\s*/g, "")
+      .replace(/<\?xml[\s\S]*?\?>\s*/g, '')
       .replace(/<svg\b([^>]*)>/, (_match, attrs) => {
-        const cleanAttrs = attrs
-          .replace(/\swidth="[^"]*"/g, "")
-          .replace(/\sheight="[^"]*"/g, "");
+        const cleanAttrs = attrs.replace(/\swidth="[^"]*"/g, '').replace(/\sheight="[^"]*"/g, '')
         const withViewBox = /viewBox=/.test(cleanAttrs)
           ? cleanAttrs
-          : `${cleanAttrs} viewBox="0 0 1000 1000"`;
+          : `${cleanAttrs} viewBox="0 0 1000 1000"`
 
-        return `<svg${withViewBox}>`;
+        return `<svg${withViewBox}>`
       })
-      .replace(
-        /<path\b([^>]*?)fill="([^"]+)"([^>]*)\/>/g,
-        (_match, before, fill, after) => {
-          const nextIndex = pathIndex++;
+      .replace(/<path\b([^>]*?)fill="([^"]+)"([^>]*)\/>/g, (_match, before, fill, after) => {
+        const nextIndex = pathIndex++
 
-          return `<path${before}fill="${fill}"${after} pathLength="1" style="--path-index:${nextIndex}; --path-fill:${fill};" />`;
-        },
-      );
-  }, []);
+        return `<path${before}fill="${fill}"${after} pathLength="1" style="--path-index:${nextIndex}; --path-fill:${fill};" />`
+      })
+  }, [])
 
   return (
     <main className="landing-page">
@@ -415,16 +391,14 @@ function Landing() {
         <div className="hero-bg-orb hero-bg-orb-b" aria-hidden="true" />
         <div className="hero-grid" aria-hidden="true" />
         <div ref={stickerLayerRef} className="hero-sticker-layer" aria-hidden="true">
-          {stickers.map((sticker) => (
+          {stickers.map(sticker =>
             (() => {
-              const pos = compactHeroStickerLayout
-                ? sticker.mobile
-                : sticker.desktop;
+              const pos = compactHeroStickerLayout ? sticker.mobile : sticker.desktop
 
               return (
                 <div
                   key={sticker.id}
-                  className={`hero-sticker-frame ${activeStickerId === sticker.id ? "is-active" : ""}`}
+                  className={`hero-sticker-frame ${activeStickerId === sticker.id ? 'is-active' : ''}`}
                   style={{
                     left: `${pos.x}%`,
                     top: `${pos.y}%`,
@@ -432,20 +406,18 @@ function Landing() {
                     transform: `rotate(${sticker.rotation}deg)`,
                     zIndex: activeStickerId === sticker.id ? 3 : 1,
                   }}
-                  onPointerDown={(e) => {
-                    const layer = stickerLayerRef.current;
+                  onPointerDown={e => {
+                    const layer = stickerLayerRef.current
                     if (!layer) {
-                      return;
+                      return
                     }
 
-                    const layerRect = layer.getBoundingClientRect();
-                    const stickerLeft =
-                      (pos.x / 100) * Math.max(layerRect.width, 1);
-                    const stickerTop =
-                      (pos.y / 100) * Math.max(layerRect.height, 1);
+                    const layerRect = layer.getBoundingClientRect()
+                    const stickerLeft = (pos.x / 100) * Math.max(layerRect.width, 1)
+                    const stickerTop = (pos.y / 100) * Math.max(layerRect.height, 1)
 
                     dragStateRef.current = {
-                      mode: "drag",
+                      mode: 'drag',
                       id: sticker.id,
                       pointerId: e.pointerId,
                       startClientX: e.clientX,
@@ -462,37 +434,37 @@ function Landing() {
                       startPointerAngle: 0,
                       width: e.currentTarget.offsetWidth,
                       height: e.currentTarget.offsetHeight,
-                    };
-                    setActiveStickerId(sticker.id);
-                    e.currentTarget.setPointerCapture(e.pointerId);
+                    }
+                    setActiveStickerId(sticker.id)
+                    e.currentTarget.setPointerCapture(e.pointerId)
                   }}
-                  onPointerMove={(e) => {
-                    updateStickerPosition(sticker.id, e.clientX, e.clientY);
+                  onPointerMove={e => {
+                    updateStickerPosition(sticker.id, e.clientX, e.clientY)
                   }}
-                  onPointerUp={(e) => {
-                    endDrag(e.pointerId, e.target);
+                  onPointerUp={e => {
+                    endDrag(e.pointerId, e.target)
                   }}
-                  onPointerCancel={(e) => {
-                    endDrag(e.pointerId, e.target);
+                  onPointerCancel={e => {
+                    endDrag(e.pointerId, e.target)
                   }}
                 >
                   <span className="hero-sticker-selection" />
                   <span className="hero-sticker-handle hero-sticker-handle-nw" />
                   <span
                     className="hero-sticker-rotation-arm"
-                    onPointerDown={(e) => {
-                      e.stopPropagation();
-                      const frame = e.currentTarget.parentElement;
+                    onPointerDown={e => {
+                      e.stopPropagation()
+                      const frame = e.currentTarget.parentElement
                       if (!frame) {
-                        return;
+                        return
                       }
 
-                      const frameRect = frame.getBoundingClientRect();
-                      const centerX = frameRect.left + frameRect.width / 2;
-                      const centerY = frameRect.top + frameRect.height / 2;
+                      const frameRect = frame.getBoundingClientRect()
+                      const centerX = frameRect.left + frameRect.width / 2
+                      const centerY = frameRect.top + frameRect.height / 2
 
                       dragStateRef.current = {
-                        mode: "rotate",
+                        mode: 'rotate',
                         id: sticker.id,
                         pointerId: e.pointerId,
                         startClientX: e.clientX,
@@ -502,15 +474,12 @@ function Landing() {
                         startRotation: sticker.rotation,
                         centerX,
                         centerY,
-                        startPointerAngle: Math.atan2(
-                          e.clientY - centerY,
-                          e.clientX - centerX,
-                        ),
+                        startPointerAngle: Math.atan2(e.clientY - centerY, e.clientX - centerX),
                         width: frameRect.width,
                         height: frameRect.height,
-                      };
-                      setActiveStickerId(sticker.id);
-                      frame.setPointerCapture(e.pointerId);
+                      }
+                      setActiveStickerId(sticker.id)
+                      frame.setPointerCapture(e.pointerId)
                     }}
                   >
                     <span className="hero-sticker-rotation-handle" />
@@ -530,9 +499,9 @@ function Landing() {
                     draggable={false}
                   />
                 </div>
-              );
-            })()
-          ))}
+              )
+            })(),
+          )}
         </div>
         <div className="relative z-[1] mx-auto w-full max-w-3xl">
           <div className="rise-in text-left">
@@ -582,17 +551,11 @@ function Landing() {
 
       <section className="landing-section">
         <div className="landing-container">
-          <motion.div
-            ref={toolsSectionRef}
-            className="landing-tools-shell"
-            style={toolsShellStyle}
-          >
+          <motion.div ref={toolsSectionRef} className="landing-tools-shell" style={toolsShellStyle}>
             <div className="landing-tools-sticky">
               <div className="landing-tools-header">
                 <div className="landing-tools-headline">
-                  <h2 className="display-title landing-tools-title">
-                    All the essential tools.
-                  </h2>
+                  <h2 className="display-title landing-tools-title">All the essential tools.</h2>
                 </div>
 
                 <div className="landing-tools-meter" aria-hidden="true">
@@ -616,22 +579,22 @@ function Landing() {
                   }}
                 >
                   {essentialTools.map((tool, index) => {
-                    const isActive = index === activeToolIndex;
+                    const isActive = index === activeToolIndex
 
                     return (
                       <article
                         key={tool.name}
-                        className={`landing-tools-panel ${isActive ? "is-active" : ""}`}
+                        className={`landing-tools-panel ${isActive ? 'is-active' : ''}`}
                         style={
                           {
-                            "--panel-accent": tool.accent,
+                            '--panel-accent': tool.accent,
                           } as CSSProperties
                         }
                       >
                         <div className="landing-tools-panel-grid">
                           <div className="landing-tools-panel-copy">
                             <span className="landing-tools-panel-count">
-                              {String(index + 1).padStart(2, "0")}
+                              {String(index + 1).padStart(2, '0')}
                             </span>
                             <h3 className="display-title">{tool.name}</h3>
                             <p>{tool.note}</p>
@@ -646,7 +609,7 @@ function Landing() {
                               opacity: isActive ? 1 : 0.7,
                             }}
                             transition={{
-                              type: "spring",
+                              type: 'spring',
                               stiffness: 360,
                               damping: 28,
                             }}
@@ -661,7 +624,7 @@ function Landing() {
                           </motion.div>
                         </div>
                       </article>
-                    );
+                    )
                   })}
                 </motion.div>
               </div>
@@ -670,7 +633,7 @@ function Landing() {
                 {essentialTools.map((tool, index) => (
                   <span
                     key={tool.name}
-                    className={`landing-tools-strip-item ${index === activeToolIndex ? "is-active" : ""}`}
+                    className={`landing-tools-strip-item ${index === activeToolIndex ? 'is-active' : ''}`}
                   >
                     {tool.name}
                   </span>
@@ -681,30 +644,23 @@ function Landing() {
         </div>
       </section>
 
-      <section
-        ref={vectorsSectionRef}
-        className="landing-section landing-vectors-section"
-      >
+      <section ref={vectorsSectionRef} className="landing-section landing-vectors-section">
         <div className="landing-container">
           <div className="landing-vectors-shell">
             <div className="landing-vectors-header">
-              <h2 className="display-title landing-vectors-title">
-                Vectors
-              </h2>
+              <h2 className="display-title landing-vectors-title">Vectors</h2>
               <p className="landing-vectors-copy">
-                Every curve stays sharp, editable, and clean as the drawing
-                comes to life.
+                Every curve stays sharp, editable, and clean as the drawing comes to life.
               </p>
             </div>
 
-            <div
-              className={`landing-vectors-stage ${vectorsInView ? "is-visible" : ""}`}
-            >
+            <div className={`landing-vectors-stage ${vectorsInView ? 'is-visible' : ''}`}>
               <div className="landing-vectors-paper">
                 <div className="landing-vectors-paper-clip" aria-hidden="true" />
                 <div
                   className="landing-vectors-doodle"
                   aria-hidden="true"
+                  // biome-ignore lint/security/noDangerouslySetInnerHtml: doodleMarkup is our own SVG asset, bundled at build time
                   dangerouslySetInnerHTML={{ __html: doodleMarkup }}
                 />
               </div>
@@ -758,9 +714,7 @@ function Landing() {
         <div className="landing-container">
           <div className="landing-cta-band landing-cta-band-only">
             <div>
-              <h2 className="display-title landing-cta-title">
-                Start making something.
-              </h2>
+              <h2 className="display-title landing-cta-title">Start making something.</h2>
             </div>
 
             <div className="landing-cta-actions">
@@ -784,10 +738,7 @@ function Landing() {
         </div>
       </section>
 
-      <NewCanvasDialog
-        open={newCanvasOpen}
-        onClose={() => setNewCanvasOpen(false)}
-      />
+      <NewCanvasDialog open={newCanvasOpen} onClose={() => setNewCanvasOpen(false)} />
     </main>
-  );
+  )
 }

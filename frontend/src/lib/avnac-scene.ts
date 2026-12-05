@@ -1,4 +1,4 @@
-import type { BgValue } from '../components/background-popover'
+import type { BgValue, GradientStop } from '../components/background-popover'
 import { cloneIconSvg, normalizeIconSvg, type SceneIconSvg } from './avnac-icon'
 import { parseShadowColor, type ShadowUi } from './avnac-shadow'
 import type { ArrowLineStyle, ArrowPathType, AvnacShapeMeta } from './avnac-shape-meta'
@@ -259,7 +259,7 @@ export function cloneShadow(shadow: SceneShadow | null | undefined): SceneShadow
   return { ...shadow }
 }
 
-function isGradientStopArray(raw: unknown): raw is BgValue['stops'] {
+function isGradientStopArray(raw: unknown): raw is GradientStop[] {
   return (
     Array.isArray(raw) &&
     raw.every(
@@ -338,10 +338,10 @@ function parseShadow(raw: unknown): SceneShadow | null {
   return null
 }
 
-function baseObjectFromUnknown(
+function baseObjectFromUnknown<T extends SceneObjectType>(
   raw: Record<string, unknown>,
-  type: SceneObjectType,
-): SceneObjectBase {
+  type: T,
+): SceneObjectBase & { type: T } {
   return {
     id: typeof raw.id === 'string' && raw.id.trim() ? raw.id : crypto.randomUUID(),
     type,
@@ -1055,7 +1055,19 @@ export function sceneObjectToShapeMeta(obj: SceneObject): AvnacShapeMeta | null 
   }
 }
 
-export function objectSupportsOutlineStroke(obj: SceneObject): boolean {
+/** Scene objects with an outline `stroke` paint (icons only have a `strokeWidth`). */
+export type SceneObjectWithOutlineStroke = Extract<
+  SceneObject,
+  { type: 'rect' | 'ellipse' | 'polygon' | 'star' | 'line' | 'arrow' | 'text' }
+>
+
+/** Scene objects with a `fill` paint. */
+export type SceneObjectWithFill = Extract<
+  SceneObject,
+  { type: 'rect' | 'ellipse' | 'polygon' | 'star' | 'text' | 'icon' }
+>
+
+export function objectSupportsOutlineStroke(obj: SceneObject): obj is SceneObjectWithOutlineStroke {
   return (
     obj.type === 'rect' ||
     obj.type === 'ellipse' ||
@@ -1067,7 +1079,7 @@ export function objectSupportsOutlineStroke(obj: SceneObject): boolean {
   )
 }
 
-export function objectSupportsFill(obj: SceneObject): boolean {
+export function objectSupportsFill(obj: SceneObject): obj is SceneObjectWithFill {
   return (
     obj.type === 'rect' ||
     obj.type === 'ellipse' ||

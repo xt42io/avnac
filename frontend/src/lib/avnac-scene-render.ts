@@ -158,7 +158,8 @@ function drawRoundedRectPath(
 ) {
   const r = Math.max(0, Math.min(radius, Math.min(width, height) / 2))
   ctx.beginPath()
-  if ('roundRect' in ctx) {
+  // The path below is a fallback for browsers without roundRect.
+  if (typeof ctx.roundRect === 'function') {
     ctx.roundRect(x, y, width, height, r)
     return
   }
