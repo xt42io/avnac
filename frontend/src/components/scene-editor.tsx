@@ -23,6 +23,7 @@ import {
   parseIconDragPayload,
 } from '../lib/avnac-icon-drag'
 import { loadImageMetadata } from '../lib/avnac-image-proxy'
+import { pdfPageSizeForArtboard } from '../lib/avnac-pdf-page-size'
 import {
   AVNAC_DOC_VERSION,
   type AvnacDocument,
@@ -396,6 +397,7 @@ function addSelectableTextLayerToPdf(
     ) => unknown
   },
   page: AvnacPage,
+  ptPerPx: number,
 ) {
   const measure = document.createElement('canvas').getContext('2d')
   if (!measure) return
@@ -405,14 +407,16 @@ function addSelectableTextLayerToPdf(
     const anchorX = textAlign === 'center' ? obj.width / 2 : textAlign === 'right' ? obj.width : 0
     const baselineOffset = pdfTextBaselineOffset(measure, obj, text.lineHeight)
     pdf.setFont(pdfStandardFontFamily(obj.fontFamily), pdfStandardFontStyle(obj))
-    pdf.setFontSize(obj.fontSize)
+    // The PDF is laid out in points; scale artboard pixels so the invisible
+    // text sits exactly over the rendered text.
+    pdf.setFontSize(obj.fontSize * ptPerPx)
     const previousCharSpace = pdf.getCharSpace()
-    pdf.setCharSpace(obj.letterSpacing)
+    pdf.setCharSpace(obj.letterSpacing * ptPerPx)
     for (let i = 0; i < text.lines.length; i += 1) {
       const line = text.lines[i] ?? ''
       if (!line) continue
       const point = transformPdfPoint(matrix, anchorX, i * text.lineHeight + baselineOffset)
-      pdf.text(line, point.x, point.y, {
+      pdf.text(line, point.x * ptPerPx, point.y * ptPerPx, {
         align: textAlign,
         angle: pdfMatrixRotationDeg(matrix),
         baseline: 'alphabetic',
@@ -1682,8 +1686,11 @@ const SceneEditor = forwardRef<SceneEditorHandle, SceneEditorProps>(function Sce
             for (const page of exportPages) {
               const pageDoc = pageExportDocument(doc, page)
               const { width, height } = page.artboard
+              // Print artboards (e.g. A4 @300dpi) map to their real paper size;
+              // other artboards keep their screen size (96 dpi).
+              const { widthPt, heightPt, ptPerPx } = pdfPageSizeForArtboard(width, height)
               const orientation: 'landscape' | 'portrait' =
-                width >= height ? 'landscape' : 'portrait'
+                widthPt >= heightPt ? 'landscape' : 'portrait'
               const url = await renderAvnacDocumentToDataUrl(pageDoc, vectorBoardDocs, {
                 format: 'png',
                 multiplier,
@@ -1693,17 +1700,16 @@ const SceneEditor = forwardRef<SceneEditorHandle, SceneEditorProps>(function Sce
               if (!pdf) {
                 pdf = new jsPDF({
                   orientation,
-                  unit: 'px',
-                  format: [width, height],
-                  hotfixes: ['px_scaling'],
+                  unit: 'pt',
+                  format: [widthPt, heightPt],
                   compress: true,
                 })
               } else {
-                pdf.addPage([width, height], orientation)
+                pdf.addPage([widthPt, heightPt], orientation)
               }
-              pdf.addImage(url, 'PNG', 0, 0, width, height)
+              pdf.addImage(url, 'PNG', 0, 0, widthPt, heightPt)
               if (!opts?.flattenPdf) {
-                addSelectableTextLayerToPdf(pdf, page)
+                addSelectableTextLayerToPdf(pdf, page, ptPerPx)
               }
             }
             pdf?.save(`${fileBase}.pdf`)
