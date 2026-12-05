@@ -505,10 +505,13 @@ const SceneEditor = forwardRef<SceneEditorHandle, SceneEditorProps>(function Sce
   const [textDraft, setTextDraft] = useState('')
   const [backgroundActive, setBackgroundActive] = useState(false)
   const [backgroundHovered, setBackgroundHovered] = useState(false)
-  const imageRemovalFx: {
+  // Background removal is paused (it opens the "unavailable" modal), so this stays null.
+  // The assertion stops TypeScript narrowing it to `null`, which turned the effect
+  // wiring below into `never` errors; it is kept for when removal comes back.
+  const imageRemovalFx = null as {
     phase: 'running' | 'success'
     targetId: string
-  } | null = null
+  } | null
   const [marqueeRect, setMarqueeRect] = useState<MarqueeRect | null>(null)
   const [snapGuides, setSnapGuides] = useState<SceneSnapGuide[]>([])
   const [, setSelectionRev] = useState(0)
@@ -877,15 +880,17 @@ const SceneEditor = forwardRef<SceneEditorHandle, SceneEditorProps>(function Sce
       const perfectSize = defaultShapeBox.shapeSize
       const lineW = defaultShapeBox.lineW
       const lineH = defaultShapeBox.lineH
+      const width = kind === 'line' || kind === 'arrow' ? Math.round(lineW * 1.2) : perfectSize
+      const height =
+        kind === 'line' || kind === 'arrow' ? Math.max(24, Math.round(lineH * 0.35)) : perfectSize
+      // Start centred on the artboard (same maths as createCenteredObject, which needs a
+      // full SceneObject with a `type`).
       const common = {
         id: crypto.randomUUID(),
-        x: 0,
-        y: 0,
-        width: kind === 'line' || kind === 'arrow' ? Math.round(lineW * 1.2) : perfectSize,
-        height:
-          kind === 'line' || kind === 'arrow'
-            ? Math.max(24, Math.round(lineH * 0.35))
-            : perfectSize,
+        x: artboardW / 2 - width / 2,
+        y: artboardH / 2 - height / 2,
+        width,
+        height,
         rotation: 0,
         opacity: 1,
         visible: true,
@@ -895,7 +900,7 @@ const SceneEditor = forwardRef<SceneEditorHandle, SceneEditorProps>(function Sce
       }
 
       // Center the object, then step it diagonally like duplicate/paste when occupied.
-      let positioned = createCenteredObject(common)
+      let positioned = common
       const maxX = Math.max(0, artboardW - positioned.width)
       const maxY = Math.max(0, artboardH - positioned.height)
       const centerOccupied = () => {
@@ -993,7 +998,7 @@ const SceneEditor = forwardRef<SceneEditorHandle, SceneEditorProps>(function Sce
         },
       ])
     },
-    [addObjects, artboardH, artboardW, createCenteredObject, defaultShapeBox, doc.objects],
+    [addObjects, artboardH, artboardW, defaultShapeBox, doc.objects],
   )
 
   const addText = useCallback(() => {
@@ -1722,7 +1727,8 @@ const SceneEditor = forwardRef<SceneEditorHandle, SceneEditorProps>(function Sce
               const pageNumber = String(index + 1).padStart(2, '0')
               files[`${fileBase}-page-${pageNumber}.${format}`] = await dataUrlToBytes(url)
             }
-            const zipBytes = zipSync(files, { level: 0 })
+            // zipSync allocates a plain ArrayBuffer; TS 5.7+ types it as ArrayBufferLike.
+            const zipBytes = zipSync(files, { level: 0 }) as Uint8Array<ArrayBuffer>
             const blob = new Blob([zipBytes], { type: 'application/zip' })
             const zipUrl = URL.createObjectURL(blob)
             const a = document.createElement('a')
