@@ -792,6 +792,11 @@ const SceneEditor = forwardRef<SceneEditorHandle, SceneEditorProps>(function Sce
     [selectedIds],
   )
 
+  // Like a marquee around the whole page: every visible object on the current page.
+  const selectAllObjects = useCallback(() => {
+    setSelectedIds(doc.objects.filter(obj => obj.visible).map(obj => obj.id))
+  }, [doc.objects, setSelectedIds])
+
   const pushSelectionToTop = useCallback((ids: string[]) => {
     setSelectedIds(ids)
     setSelectionRev(n => n + 1)
@@ -2515,6 +2520,7 @@ const SceneEditor = forwardRef<SceneEditorHandle, SceneEditorProps>(function Sce
     onZoomOutRequest,
     pasteFromClipboard,
     reorderSelectionLayers,
+    selectAllObjects,
     setDoc,
     setShortcutsOpen,
     shortcutScopeRef: viewportRef,

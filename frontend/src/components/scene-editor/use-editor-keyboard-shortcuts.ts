@@ -27,6 +27,7 @@ type UseEditorKeyboardShortcutsArgs = {
   onZoomOutRequest: () => void
   pasteFromClipboard: AsyncCommand
   reorderSelectionLayers: (kind: LayerReorderKind) => void
+  selectAllObjects: () => void
   setDoc: Dispatch<SetStateAction<AvnacDocument>>
   setShortcutsOpen: (open: boolean) => void
   shortcutScopeRef: RefObject<HTMLElement | null>
@@ -70,6 +71,7 @@ export function useEditorKeyboardShortcuts({
   onZoomOutRequest,
   pasteFromClipboard,
   reorderSelectionLayers,
+  selectAllObjects,
   setDoc,
   setShortcutsOpen,
   shortcutScopeRef,
@@ -123,12 +125,24 @@ export function useEditorKeyboardShortcuts({
       }
       if (!useEditorShortcuts) return
       const mod = e.metaKey || e.ctrlKey
+      const redo = () =>
+        restoreHistorySnapshot(Math.min(historyRef.current.length - 1, historyIndexRef.current + 1))
       if (mod && e.key.toLowerCase() === 'z') {
         e.preventDefault()
-        const nextIndex = e.shiftKey
-          ? Math.min(historyRef.current.length - 1, historyIndexRef.current + 1)
-          : Math.max(0, historyIndexRef.current - 1)
-        restoreHistorySnapshot(nextIndex)
+        if (e.shiftKey) redo()
+        else restoreHistorySnapshot(Math.max(0, historyIndexRef.current - 1))
+        return
+      }
+      // Ctrl+Y is the Windows/Linux redo. Not Cmd+Y: on macOS that opens the browser history,
+      // and Cmd+Shift+Z is the Mac redo.
+      if (e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'y') {
+        e.preventDefault()
+        redo()
+        return
+      }
+      if (mod && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'a') {
+        e.preventDefault()
+        selectAllObjects()
         return
       }
       if (mod && e.key.toLowerCase() === 'g') {
@@ -226,6 +240,7 @@ export function useEditorKeyboardShortcuts({
     onZoomOutRequest,
     pasteFromClipboard,
     reorderSelectionLayers,
+    selectAllObjects,
     setDoc,
     setShortcutsOpen,
     shortcutScopeRef,
