@@ -191,6 +191,7 @@ function CreatePage() {
           <EditorExportMenu
             disabled={!editorReady}
             getPages={() => editorRef.current?.getExportPages() ?? []}
+            getSelectionCount={() => editorRef.current?.getSelectionCount() ?? 0}
             onExport={opts => editorRef.current?.exportImage(opts)}
           />
         </div>

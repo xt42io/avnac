@@ -750,13 +750,25 @@ export async function renderAvnacDocumentToCanvas(
   ctx: CanvasRenderingContext2D,
   doc: AvnacDocument,
   vectorBoardDocs: Record<string, VectorBoardDocument>,
-  opts?: { transparent?: boolean },
+  opts?: {
+    transparent?: boolean
+    region?: { left: number; top: number; width: number; height: number }
+  },
 ): Promise<void> {
   const { width, height } = doc.artboard
-  ctx.clearRect(0, 0, width, height)
+  const region = opts?.region
+  if (region) {
+    ctx.clearRect(region.left, region.top, region.width, region.height)
+  } else {
+    ctx.clearRect(0, 0, width, height)
+  }
   if (!opts?.transparent) {
     ctx.fillStyle = bgValueToCanvasPaint(ctx, doc.bg, width, height)
-    ctx.fillRect(0, 0, width, height)
+    if (region) {
+      ctx.fillRect(region.left, region.top, region.width, region.height)
+    } else {
+      ctx.fillRect(0, 0, width, height)
+    }
   }
   await preloadFontsForDocument(doc)
   for (const obj of doc.objects) {
@@ -771,18 +783,32 @@ export async function renderAvnacDocumentToDataUrl(
     format?: 'png' | 'jpg' | 'webp'
     multiplier?: number
     transparent?: boolean
+    region?: { left: number; top: number; width: number; height: number }
   },
 ): Promise<string> {
   const multiplier = Math.max(1, Math.round(opts?.multiplier ?? 1))
   const format = opts?.format ?? 'png'
+  const region = opts?.region
   const canvas = document.createElement('canvas')
-  canvas.width = Math.max(1, Math.round(doc.artboard.width * multiplier))
-  canvas.height = Math.max(1, Math.round(doc.artboard.height * multiplier))
+  canvas.width = Math.max(1, Math.round((region?.width ?? doc.artboard.width) * multiplier))
+  canvas.height = Math.max(1, Math.round((region?.height ?? doc.artboard.height) * multiplier))
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('Could not create export canvas.')
-  ctx.setTransform(multiplier, 0, 0, multiplier, 0, 0)
+  if (region) {
+    ctx.setTransform(
+      multiplier,
+      0,
+      0,
+      multiplier,
+      -region.left * multiplier,
+      -region.top * multiplier,
+    )
+  } else {
+    ctx.setTransform(multiplier, 0, 0, multiplier, 0, 0)
+  }
   await renderAvnacDocumentToCanvas(ctx, doc, vectorBoardDocs, {
     transparent: opts?.transparent,
+    region,
   })
   const mimeType = format === 'jpg' ? 'image/jpeg' : format === 'webp' ? 'image/webp' : 'image/png'
   return canvas.toDataURL(mimeType)
