@@ -10,6 +10,7 @@ import {
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react'
 import { type RefObject, useCallback, useRef } from 'react'
 import { useViewportAwarePopoverPlacement } from '../hooks/use-viewport-aware-popover'
+import { shortcutKeyForShape } from './scene-editor/editor-tool-shortcuts'
 
 export type PopoverShapeKind = 'rect' | 'ellipse' | 'polygon' | 'star' | 'line' | 'arrow'
 
@@ -70,24 +71,38 @@ export default function ShapesPopover({ open, disabled, anchorRef, onClose, onPi
         openUpward ? 'bottom-full mb-2' : 'top-full mt-2',
       ].join(' ')}
     >
-      {ITEMS.map(({ kind, label, icon }) => (
-        <button
-          key={kind}
-          type="button"
-          role="menuitem"
-          className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm text-neutral-800 outline-none hover:bg-black/[0.05]"
-          onClick={() => {
-            onPick(kind)
-            onClose()
-          }}
-        >
-          <HugeiconsIcon icon={icon} size={18} strokeWidth={1.75} />
-          <span>{label}</span>
-          {kind === 'rect' ? (
-            <span className="ml-auto text-[10px] text-neutral-400">default</span>
-          ) : null}
-        </button>
-      ))}
+      {ITEMS.map(({ kind, label, icon }) => {
+        const shortcutKey = shortcutKeyForShape(kind)
+        return (
+          <button
+            key={kind}
+            type="button"
+            role="menuitem"
+            aria-keyshortcuts={shortcutKey}
+            className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm text-neutral-800 outline-none hover:bg-black/[0.05]"
+            onClick={() => {
+              onPick(kind)
+              onClose()
+            }}
+          >
+            <HugeiconsIcon icon={icon} size={18} strokeWidth={1.75} />
+            <span>{label}</span>
+            {kind === 'rect' ? (
+              <span className="ml-auto text-[10px] text-neutral-400">default</span>
+            ) : null}
+            {shortcutKey ? (
+              <kbd
+                className={[
+                  kind === 'rect' ? 'ml-2' : 'ml-auto',
+                  'min-w-[1.25rem] rounded border border-black/[0.08] px-1 text-center font-sans text-[10px] text-neutral-500',
+                ].join(' ')}
+              >
+                {shortcutKey}
+              </kbd>
+            ) : null}
+          </button>
+        )
+      })}
     </div>
   )
 }

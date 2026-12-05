@@ -1027,6 +1027,19 @@ const SceneEditor = forwardRef<SceneEditorHandle, SceneEditorProps>(function Sce
     ])
   }, [addObjects, artboardW, createCenteredObject, defaultShapeBox.fontSize])
 
+  // Same as picking the shape in the shapes menu: it becomes the shape button's default.
+  const addShapeFromShortcut = useCallback(
+    (kind: PopoverShapeKind) => {
+      setShapesQuickAddKind(kind)
+      addShapeFromKind(kind)
+    },
+    [addShapeFromKind],
+  )
+
+  const openImagePicker = useCallback(() => {
+    imageInputRef.current?.click()
+  }, [])
+
   const placeImageObject = useCallback(
     async (
       rawUrl: string,
@@ -2501,6 +2514,8 @@ const SceneEditor = forwardRef<SceneEditorHandle, SceneEditorProps>(function Sce
   }, [pendingPageScrollId])
 
   useEditorKeyboardShortcuts({
+    addShapeFromShortcut,
+    addText,
     applyingHistoryRef,
     commitTextDraft,
     copyElementToClipboard,
@@ -2513,11 +2528,13 @@ const SceneEditor = forwardRef<SceneEditorHandle, SceneEditorProps>(function Sce
     onZoomFitRequest,
     onZoomInRequest,
     onZoomOutRequest,
+    openImagePicker,
     pasteFromClipboard,
     reorderSelectionLayers,
     setDoc,
     setShortcutsOpen,
     shortcutScopeRef: viewportRef,
+    toolShortcutsEnabled: ready,
     ungroupSelection,
   })
 
