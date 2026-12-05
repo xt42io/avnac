@@ -11,18 +11,19 @@ type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'subtle' | 'danger' | '
 type ButtonSize = 'xs' | 'sm' | 'md' | 'lg'
 
 const buttonBase =
-  'inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 border font-medium no-underline outline-none transition-[background-color,border-color,color,box-shadow,opacity,transform] focus-visible:ring-2 focus-visible:ring-[var(--accent)]/45 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45'
+  'inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 border font-medium no-underline outline-none transition-[background-color,border-color,color,box-shadow,opacity,transform] focus-visible:ring-2 focus-visible:ring-[var(--accent)]/45 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)] disabled:cursor-not-allowed disabled:opacity-45'
 
 const buttonVariants: Record<ButtonVariant, string> = {
   primary:
-    'border-neutral-900 bg-neutral-950 text-white shadow-[0_1px_2px_rgba(0,0,0,0.08)] hover:bg-neutral-800',
+    'border-[var(--surface-inverse)] bg-[var(--surface-inverse)] text-[var(--text-inverse)] shadow-[0_1px_2px_rgba(0,0,0,0.08)] hover:bg-[var(--surface-inverse-hover)]',
   secondary:
-    'border-black/[0.1] bg-white/88 text-neutral-900 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-black/[0.16] hover:bg-white',
+    'border-[var(--border)] bg-[var(--surface-overlay)] text-[var(--text)] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-raised)]',
   ghost:
-    'border-transparent bg-transparent text-neutral-700 hover:bg-black/[0.055] hover:text-neutral-950',
+    'border-transparent bg-transparent text-[var(--text-muted)] hover:bg-[var(--hover)] hover:text-[var(--text)]',
   subtle:
-    'border-black/[0.06] bg-black/[0.035] text-neutral-800 hover:border-black/[0.1] hover:bg-black/[0.06]',
-  danger: 'border-red-200 bg-red-50 text-red-700 hover:border-red-300 hover:bg-red-100',
+    'border-[var(--border)] bg-[var(--hover)] text-[var(--text)] hover:border-[var(--border-strong)] hover:bg-[var(--hover-strong)]',
+  danger:
+    'border-[var(--danger)]/25 bg-[var(--danger-soft)] text-[var(--danger)] hover:border-[var(--danger)]/40 hover:bg-[var(--danger)]/15',
   magic:
     'border-[#8B3DFF]/20 bg-[linear-gradient(135deg,rgba(139,61,255,0.1),rgba(255,184,142,0.16))] text-[#5d2fc2] hover:border-[#8B3DFF]/32 hover:bg-[linear-gradient(135deg,rgba(139,61,255,0.14),rgba(255,184,142,0.22))]',
 }
@@ -125,13 +126,14 @@ type IconButtonSize = 'sm' | 'md' | 'lg'
 
 const iconButtonVariants: Record<IconButtonVariant, string> = {
   chrome:
-    'border-transparent bg-transparent text-neutral-600 hover:bg-black/[0.06] hover:text-neutral-950',
+    'border-transparent bg-transparent text-[var(--text-muted)] hover:bg-[var(--hover)] hover:text-[var(--text)]',
   ghost:
-    'border-transparent bg-transparent text-neutral-600 hover:bg-black/[0.055] hover:text-neutral-950',
+    'border-transparent bg-transparent text-[var(--text-muted)] hover:bg-[var(--hover)] hover:text-[var(--text)]',
   subtle:
-    'border-black/[0.06] bg-black/[0.035] text-neutral-700 hover:border-black/[0.1] hover:bg-black/[0.06]',
-  primary: 'border-neutral-900 bg-neutral-950 text-white hover:bg-neutral-800',
-  danger: 'border-transparent bg-transparent text-red-600 hover:bg-red-50',
+    'border-[var(--border)] bg-[var(--hover)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:bg-[var(--hover-strong)]',
+  primary:
+    'border-[var(--surface-inverse)] bg-[var(--surface-inverse)] text-[var(--text-inverse)] hover:bg-[var(--surface-inverse-hover)]',
+  danger: 'border-transparent bg-transparent text-[var(--danger)] hover:bg-[var(--danger-soft)]',
   magic:
     'border-[#8B3DFF]/18 bg-[#8B3DFF]/8 text-[#6838ce] hover:border-[#8B3DFF]/28 hover:bg-[#8B3DFF]/12',
 }
@@ -154,10 +156,10 @@ export function iconButtonClassName({
   variant?: IconButtonVariant
 } = {}) {
   return cx(
-    'inline-flex shrink-0 cursor-pointer items-center justify-center border outline-none transition-[background-color,border-color,color,box-shadow,opacity] focus-visible:ring-2 focus-visible:ring-[var(--accent)]/45 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-45',
+    'inline-flex shrink-0 cursor-pointer items-center justify-center border outline-none transition-[background-color,border-color,color,box-shadow,opacity] focus-visible:ring-2 focus-visible:ring-[var(--accent)]/45 focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--surface)] disabled:cursor-not-allowed disabled:opacity-45',
     iconButtonVariants[variant],
     iconButtonSizes[size],
-    active && 'border-black/[0.08] bg-black/[0.08] text-neutral-950',
+    active && 'border-[var(--border)] bg-[var(--hover-strong)] text-[var(--text)]!',
     className,
   )
 }

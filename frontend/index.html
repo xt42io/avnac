@@ -9,9 +9,23 @@
     />
     <title>Avnac — open design in the browser</title>
     <link rel="shortcut icon" href="logo.png" type="image/x-icon">
+    <script>
+      ;(function () {
+        var stored = null
+        try {
+          stored = localStorage.getItem('avnac-theme')
+        } catch (e) {
+          stored = null
+        }
+        var dark =
+          stored === 'dark' ||
+          (stored !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+      })()
+    </script>
   </head>
   <body
-    class="font-sans antialiased selection:bg-neutral-200 selection:text-[var(--text)]"
+    class="font-sans antialiased selection:bg-[var(--hover-strong)] selection:text-[var(--text)]"
   >
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>

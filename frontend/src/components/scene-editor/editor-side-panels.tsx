@@ -22,16 +22,16 @@ function EditorIconsPanelLoading() {
     <div
       data-avnac-chrome
       className={[
-        'pointer-events-auto fixed z-40 flex w-[min(100vw-1.5rem,360px)] max-h-[min(92dvh,720px)] flex-col overflow-hidden rounded-3xl border border-black/[0.08] bg-white/95 backdrop-blur-md',
+        'pointer-events-auto fixed z-40 flex w-[min(100vw-1.5rem,360px)] max-h-[min(92dvh,720px)] flex-col overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface-overlay)] backdrop-blur-md',
         editorSidebarPanelLeftClass,
         editorSidebarPanelTopClass,
       ].join(' ')}
       role="status"
     >
-      <div className="border-b border-black/[0.06] px-3 py-2 text-sm font-semibold text-neutral-800">
+      <div className="border-b border-[var(--border)] px-3 py-2 text-sm font-semibold text-[var(--text)]">
         Icons
       </div>
-      <div className="px-3 py-8 text-center text-sm text-neutral-500">Loading...</div>
+      <div className="px-3 py-8 text-center text-sm text-[var(--text-subtle)]">Loading...</div>
     </div>
   )
 }

@@ -2755,7 +2755,7 @@ const SceneEditor = forwardRef<SceneEditorHandle, SceneEditorProps>(function Sce
 
           {exportError ? (
             <div className="pointer-events-none absolute inset-x-0 top-3 z-40 flex justify-center px-3">
-              <div className="rounded-full border border-red-200 bg-red-50/95 px-4 py-2 text-sm text-red-700 shadow-[0_8px_24px_rgba(153,27,27,0.12)] backdrop-blur">
+              <div className="rounded-full border border-[var(--danger)]/30 bg-[var(--danger-soft)] px-4 py-2 text-sm text-[var(--danger)] shadow-[0_8px_24px_rgba(153,27,27,0.12)] backdrop-blur">
                 {exportError}
               </div>
             </div>
@@ -2862,7 +2862,7 @@ function ImageRemovalUnavailableModal({ open, onClose }: { open: boolean; onClos
 
   return (
     <div
-      className="pointer-events-auto fixed inset-0 z-[20000] flex items-center justify-center bg-black/35 p-4 backdrop-blur-[2px]"
+      className="pointer-events-auto fixed inset-0 z-[20000] flex items-center justify-center bg-[var(--backdrop)] p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="image-removal-unavailable-title"
@@ -2872,7 +2872,7 @@ function ImageRemovalUnavailableModal({ open, onClose }: { open: boolean; onClos
     >
       <div
         data-avnac-chrome
-        className="relative z-[1] w-full max-w-[34rem] overflow-hidden rounded-[2rem] border border-black/[0.08] bg-white shadow-[0_32px_90px_rgba(15,23,42,0.24)]"
+        className="relative z-[1] w-full max-w-[34rem] overflow-hidden rounded-[2rem] border border-[var(--border)] bg-[var(--surface-raised)] shadow-[0_32px_90px_rgba(15,23,42,0.24)]"
       >
         <div className="bg-[linear-gradient(135deg,#fff6dd,#ffe8f1_48%,#eef8ff)] px-6 pb-6 pt-7 sm:px-8 sm:pb-7">
           <div className="grid size-14 place-items-center rounded-2xl border border-white/70 bg-white/75 text-[#db0061] shadow-[0_10px_24px_rgba(219,0,97,0.12)]">
@@ -2892,14 +2892,14 @@ function ImageRemovalUnavailableModal({ open, onClose }: { open: boolean; onClos
         <div className="grid gap-3 px-6 py-5 sm:px-8 sm:py-6">
           <a
             href="/sponsor"
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-neutral-950 px-5 text-base font-bold text-white no-underline transition hover:bg-neutral-800"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[var(--surface-inverse)] px-5 text-base font-bold text-[var(--text-inverse)] no-underline transition hover:bg-[var(--surface-inverse-hover)]"
           >
             <HugeiconsIcon icon={Coffee02Icon} size={18} strokeWidth={1.9} />
             Sponsor Avnac
           </a>
           <button
             type="button"
-            className="inline-flex min-h-12 cursor-pointer items-center justify-center rounded-full border border-black/[0.1] bg-white px-5 text-base font-bold text-neutral-900 transition hover:bg-black/[0.04]"
+            className="inline-flex min-h-12 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-raised)] px-5 text-base font-bold text-[var(--text)] transition hover:bg-[var(--hover)]"
             onClick={onClose}
           >
             Close

@@ -46,7 +46,7 @@ type Props = {
 }
 
 function smallLabel(className = '') {
-  return `text-[10px] font-medium uppercase tracking-wide text-neutral-500 ${className}`
+  return `text-[10px] font-medium uppercase tracking-wide text-[var(--text-subtle)] ${className}`
 }
 
 function DottedLineIcon() {
@@ -219,7 +219,7 @@ export default function ShapeOptionsToolbar({
               const v = Number(e.target.value)
               if (Number.isFinite(v)) onPolygonSides(Math.round(v))
             }}
-            className="w-12 rounded-md border border-black/12 bg-neutral-50 px-1.5 py-0.5 text-center text-xs tabular-nums text-neutral-900 outline-none focus:border-black/25"
+            className="w-12 rounded-md border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-1.5 py-0.5 text-center text-xs tabular-nums text-[var(--text)] outline-none focus:border-[var(--border-strong)]"
           />
           <EditorRangeSlider
             min={3}
@@ -263,7 +263,7 @@ export default function ShapeOptionsToolbar({
               const v = Number(e.target.value)
               if (Number.isFinite(v)) onStarPoints(Math.round(v))
             }}
-            className="w-12 rounded-md border border-black/12 bg-neutral-50 px-1.5 py-0.5 text-center text-xs tabular-nums text-neutral-900 outline-none focus:border-black/25"
+            className="w-12 rounded-md border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-1.5 py-0.5 text-center text-xs tabular-nums text-[var(--text)] outline-none focus:border-[var(--border-strong)]"
           />
           <EditorRangeSlider
             min={3}
@@ -381,7 +381,7 @@ export default function ShapeOptionsToolbar({
           >
             <button
               type="button"
-              className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-[13px] font-medium text-neutral-800 hover:bg-black/[0.05]"
+              className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-[13px] font-medium text-[var(--text)] hover:bg-[var(--hover)]"
               onClick={() => {
                 onArrowPathType('straight')
                 setLineTypePanelOpen(false)
@@ -391,7 +391,7 @@ export default function ShapeOptionsToolbar({
                 icon={StraightEdgeIcon}
                 size={18}
                 strokeWidth={1.75}
-                className="shrink-0 text-neutral-600"
+                className="shrink-0 text-[var(--text-muted)]"
               />
               <span className="flex-1">Straight</span>
               {pathType === 'straight' ? (
@@ -399,13 +399,13 @@ export default function ShapeOptionsToolbar({
                   icon={Tick02Icon}
                   size={16}
                   strokeWidth={1.75}
-                  className="shrink-0 text-neutral-700"
+                  className="shrink-0 text-[var(--text-muted)]"
                 />
               ) : null}
             </button>
             <button
               type="button"
-              className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-[13px] font-medium text-neutral-800 hover:bg-black/[0.05]"
+              className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-[13px] font-medium text-[var(--text)] hover:bg-[var(--hover)]"
               onClick={() => {
                 onArrowPathType('curved')
                 setLineTypePanelOpen(false)
@@ -415,7 +415,7 @@ export default function ShapeOptionsToolbar({
                 icon={BendToolIcon}
                 size={18}
                 strokeWidth={1.75}
-                className="shrink-0 text-neutral-600"
+                className="shrink-0 text-[var(--text-muted)]"
               />
               <span className="flex-1">Curved</span>
               {pathType === 'curved' ? (
@@ -423,7 +423,7 @@ export default function ShapeOptionsToolbar({
                   icon={Tick02Icon}
                   size={16}
                   strokeWidth={1.75}
-                  className="shrink-0 text-neutral-700"
+                  className="shrink-0 text-[var(--text-muted)]"
                 />
               ) : null}
             </button>
@@ -450,10 +450,10 @@ export default function ShapeOptionsToolbar({
                   key={style}
                   type="button"
                   onClick={() => onArrowLineStyle(style)}
-                  className={`flex h-10 flex-1 items-center justify-center rounded-lg border text-neutral-600 transition-colors ${
+                  className={`flex h-10 flex-1 items-center justify-center rounded-lg border transition-colors ${
                     lineStyle === style
-                      ? 'border-black/15 bg-black/[0.08] text-neutral-900'
-                      : 'border-black/[0.08] hover:bg-black/[0.05]'
+                      ? 'border-[var(--border-strong)] bg-[var(--hover-strong)] text-[var(--text)]'
+                      : 'border-[var(--border)] text-[var(--text-muted)] hover:bg-[var(--hover)]'
                   }`}
                   aria-label={label}
                   title={label}
@@ -464,18 +464,20 @@ export default function ShapeOptionsToolbar({
             </div>
 
             <label className="mt-3 flex cursor-pointer items-center justify-between">
-              <span className="text-[13px] font-medium text-neutral-700">Rounded end points</span>
+              <span className="text-[13px] font-medium text-[var(--text-muted)]">
+                Rounded end points
+              </span>
               <button
                 type="button"
                 role="switch"
                 aria-checked={rounded}
                 onClick={() => onArrowRoundedEnds(!rounded)}
                 className={`relative h-6 w-10 rounded-full transition-colors ${
-                  rounded ? 'bg-neutral-900' : 'bg-neutral-300'
+                  rounded ? 'bg-[var(--surface-inverse)]' : 'bg-[var(--hover-strong)]'
                 }`}
               >
                 <span
-                  className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${
+                  className={`absolute top-0.5 h-5 w-5 rounded-full bg-[var(--text-inverse)] shadow-sm transition-transform ${
                     rounded ? 'translate-x-[18px]' : 'translate-x-0.5'
                   }`}
                 />
@@ -483,7 +485,9 @@ export default function ShapeOptionsToolbar({
             </label>
 
             <div className="mt-3 flex flex-col gap-1.5">
-              <span className="text-[13px] font-medium text-neutral-700">Stroke weight</span>
+              <span className="text-[13px] font-medium text-[var(--text-muted)]">
+                Stroke weight
+              </span>
               <div className="flex items-center gap-2">
                 <EditorRangeSlider
                   min={1}
@@ -502,7 +506,7 @@ export default function ShapeOptionsToolbar({
                     const v = Number(e.target.value)
                     if (Number.isFinite(v)) onArrowStrokeWidth(v)
                   }}
-                  className="w-12 rounded-md border border-black/12 bg-neutral-50 px-1.5 py-1 text-center text-xs tabular-nums text-neutral-900 outline-none focus:border-black/25"
+                  className="w-12 rounded-md border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-1.5 py-1 text-center text-xs tabular-nums text-[var(--text)] outline-none focus:border-[var(--border-strong)]"
                 />
               </div>
             </div>

@@ -53,16 +53,16 @@ export default function DocumentMigrationDialog({
         if (e.target === e.currentTarget && !busy) onClose()
       }}
     >
-      <div className="absolute inset-0 bg-black/35 backdrop-blur-[2px]" aria-hidden />
+      <div className="absolute inset-0 bg-[var(--backdrop)] backdrop-blur-[2px]" aria-hidden />
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descId}
-        className="relative z-[1] w-full max-w-md rounded-2xl border border-[var(--line)] bg-[var(--surface)]/95 p-6 backdrop-blur-md sm:p-8"
+        className="relative z-[1] w-full max-w-md rounded-2xl border border-[var(--line)] bg-[var(--surface-raised)]/95 p-6 backdrop-blur-md sm:p-8"
         onMouseDown={e => e.stopPropagation()}
       >
-        <div className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500">
+        <div className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-subtle)]">
           Legacy File
         </div>
         <h2
@@ -77,7 +77,7 @@ export default function DocumentMigrationDialog({
         <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end sm:gap-2">
           <button
             type="button"
-            className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-black/[0.14] bg-white px-6 py-2.5 text-[15px] font-medium text-[var(--text)] transition-colors hover:bg-black/[0.04] disabled:cursor-default disabled:opacity-60 sm:w-auto"
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-raised)] px-6 py-2.5 text-[15px] font-medium text-[var(--text)] transition-colors hover:bg-[var(--hover)] disabled:cursor-default disabled:opacity-60 sm:w-auto"
             onClick={onClose}
             disabled={busy}
           >
@@ -86,7 +86,7 @@ export default function DocumentMigrationDialog({
           <button
             ref={confirmRef}
             type="button"
-            className="inline-flex min-h-11 w-full items-center justify-center rounded-full border-0 bg-[var(--text)] px-6 py-2.5 text-[15px] font-medium text-white transition-colors hover:bg-[#262626] disabled:cursor-default disabled:opacity-60 sm:w-auto"
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-full border-0 bg-[var(--surface-inverse)] px-6 py-2.5 text-[15px] font-medium text-[var(--text-inverse)] transition-colors hover:bg-[var(--surface-inverse-hover)] disabled:cursor-default disabled:opacity-60 sm:w-auto"
             onClick={onConfirm}
             disabled={busy}
           >

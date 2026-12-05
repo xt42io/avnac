@@ -2567,19 +2567,19 @@ export default function VectorBoardWorkspace({
   return (
     <div
       data-avnac-chrome
-      className="pointer-events-auto fixed inset-0 z-[90] flex items-center justify-center bg-black/45 p-3 sm:p-6"
+      className="pointer-events-auto fixed inset-0 z-[90] flex items-center justify-center bg-[var(--backdrop)] p-3 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label={boardName}
       onClick={onClose}
     >
       <div
-        className="flex h-[min(90vh,920px)] w-[min(96vw,1400px)] overflow-hidden rounded-2xl border border-black/[0.08] bg-white shadow-[0_24px_80px_rgba(0,0,0,0.2)]"
+        className="flex h-[min(90vh,920px)] w-[min(96vw,1400px)] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface-raised)] shadow-[0_24px_80px_rgba(0,0,0,0.2)]"
         onClick={e => e.stopPropagation()}
       >
-        <aside className="flex w-[13.5rem] shrink-0 flex-col border-r border-black/[0.06] bg-neutral-50/90">
-          <div className="border-b border-black/[0.06] px-3 py-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wide text-neutral-500">
+        <aside className="flex w-[13.5rem] shrink-0 flex-col border-r border-[var(--border)] bg-[var(--surface-subtle)]/90">
+          <div className="border-b border-[var(--border)] px-3 py-2">
+            <span className="text-[11px] font-semibold uppercase tracking-wide text-[var(--text-subtle)]">
               Layers
             </span>
           </div>
@@ -2593,13 +2593,13 @@ export default function VectorBoardWorkspace({
                     'flex flex-col rounded-xl border px-2 py-1.5',
                     active
                       ? 'border-[var(--accent)]/60 bg-[var(--accent)]/15'
-                      : 'border-transparent bg-white/80',
+                      : 'border-transparent bg-[var(--surface)]/80',
                   ].join(' ')}
                 >
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
-                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-neutral-600 hover:bg-black/[0.06]"
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-[var(--hover-strong)]"
                       title={L.visible ? 'Hide' : 'Show'}
                       aria-label={L.visible ? 'Hide layer' : 'Show layer'}
                       onClick={() => setLayerVisible(L.id, !L.visible)}
@@ -2612,7 +2612,7 @@ export default function VectorBoardWorkspace({
                     </button>
                     <button
                       type="button"
-                      className="min-w-0 flex-1 truncate text-left text-[13px] font-medium text-neutral-800"
+                      className="min-w-0 flex-1 truncate text-left text-[13px] font-medium text-[var(--text)]"
                       onClick={() =>
                         commit({
                           ...document,
@@ -2626,7 +2626,7 @@ export default function VectorBoardWorkspace({
                   <div className="mt-1 flex items-center justify-end gap-0.5">
                     <button
                       type="button"
-                      className="rounded p-1 text-neutral-500 hover:bg-black/[0.06] hover:text-neutral-800"
+                      className="rounded p-1 text-[var(--text-subtle)] hover:bg-[var(--hover-strong)] hover:text-[var(--text)]"
                       title="Move down"
                       onClick={() => moveLayer(L.id, -1)}
                     >
@@ -2634,7 +2634,7 @@ export default function VectorBoardWorkspace({
                     </button>
                     <button
                       type="button"
-                      className="rounded p-1 text-neutral-500 hover:bg-black/[0.06] hover:text-neutral-800"
+                      className="rounded p-1 text-[var(--text-subtle)] hover:bg-[var(--hover-strong)] hover:text-[var(--text)]"
                       title="Move up"
                       onClick={() => moveLayer(L.id, 1)}
                     >
@@ -2643,7 +2643,7 @@ export default function VectorBoardWorkspace({
                     <button
                       type="button"
                       disabled={document.layers.length <= 1}
-                      className="rounded p-1 text-neutral-500 hover:bg-red-50 hover:text-red-700 disabled:opacity-30"
+                      className="rounded p-1 text-[var(--text-subtle)] hover:bg-[var(--danger-soft)] hover:text-[var(--danger)] disabled:opacity-30"
                       title="Delete layer"
                       onClick={() => deleteLayer(L.id)}
                     >
@@ -2654,10 +2654,10 @@ export default function VectorBoardWorkspace({
               )
             })}
           </div>
-          <div className="border-t border-black/[0.06] p-2">
+          <div className="border-t border-[var(--border)] p-2">
             <button
               type="button"
-              className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-black/[0.08] bg-white py-2 text-[13px] font-medium text-neutral-800 hover:bg-black/[0.03]"
+              className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] py-2 text-[13px] font-medium text-[var(--text)] hover:bg-[var(--hover)]"
               onClick={addLayer}
             >
               <HugeiconsIcon icon={Add01Icon} size={16} strokeWidth={1.75} />
@@ -2667,8 +2667,8 @@ export default function VectorBoardWorkspace({
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-black/[0.06] px-4 py-3 sm:px-5">
-            <h2 className="m-0 min-w-0 truncate text-base font-semibold text-neutral-900 sm:text-lg">
+          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--border)] px-4 py-3 sm:px-5">
+            <h2 className="m-0 min-w-0 truncate text-base font-semibold text-[var(--text)] sm:text-lg">
               {boardName}
             </h2>
             <button
@@ -2681,7 +2681,7 @@ export default function VectorBoardWorkspace({
             </button>
           </div>
 
-          <div className="flex shrink-0 flex-col gap-2 border-b border-black/[0.06] bg-[linear-gradient(180deg,rgba(250,250,249,0.9)_0%,rgba(255,255,255,0.5)_100%)] px-4 py-3 sm:px-5">
+          <div className="flex shrink-0 flex-col gap-2 border-b border-[var(--border)] bg-[linear-gradient(180deg,var(--surface-subtle)_0%,var(--surface)_100%)] px-4 py-3 sm:px-5">
             <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
               <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <FloatingToolbarShell role="toolbar" aria-label="Drawing tools">
@@ -2803,7 +2803,7 @@ export default function VectorBoardWorkspace({
                       <div className="flex h-8 overflow-hidden rounded-lg">
                         <button
                           type="button"
-                          className="flex min-w-0 flex-1 items-center justify-center bg-neutral-900 px-3 text-[13px] font-semibold text-white outline-none transition-colors hover:bg-neutral-800"
+                          className="flex min-w-0 flex-1 items-center justify-center bg-[var(--surface-inverse)] px-3 text-[13px] font-semibold text-[var(--text-inverse)] outline-none transition-colors hover:bg-[var(--surface-inverse-hover)]"
                           onClick={() => {
                             setSaveSplitOpen(false)
                             onSave()
@@ -2813,7 +2813,7 @@ export default function VectorBoardWorkspace({
                         </button>
                         <button
                           type="button"
-                          className="flex w-8 shrink-0 items-center justify-center border-l border-white/20 bg-neutral-900 text-white outline-none transition-colors hover:bg-neutral-800"
+                          className="flex w-8 shrink-0 items-center justify-center border-l border-[var(--border-strong)] bg-[var(--surface-inverse)] text-[var(--text-inverse)] outline-none transition-colors hover:bg-[var(--surface-inverse-hover)]"
                           aria-expanded={saveSplitOpen}
                           aria-haspopup="menu"
                           title="More save options"
@@ -2824,7 +2824,7 @@ export default function VectorBoardWorkspace({
                       </div>
                       {saveSplitOpen ? (
                         <div
-                          className="absolute right-0 top-full z-[80] mt-1 min-w-[14rem] rounded-xl border border-black/[0.08] bg-white py-1 shadow-[0_12px_40px_rgba(0,0,0,0.12)]"
+                          className="absolute right-0 top-full z-[80] mt-1 min-w-[14rem] rounded-xl border border-[var(--border)] bg-[var(--surface-raised)] py-1 shadow-[0_12px_40px_rgba(0,0,0,0.12)]"
                           role="menu"
                         >
                           <button
@@ -2834,8 +2834,8 @@ export default function VectorBoardWorkspace({
                             className={[
                               'flex w-full px-3 py-2 text-left text-[13px] font-medium transition-colors',
                               canPlace
-                                ? 'text-neutral-800 hover:bg-black/[0.05]'
-                                : 'cursor-not-allowed text-neutral-400',
+                                ? 'text-[var(--text)] hover:bg-[var(--hover)]'
+                                : 'cursor-not-allowed text-[var(--text-faint)]',
                             ].join(' ')}
                             onClick={() => {
                               if (!canPlace) return
@@ -2854,10 +2854,13 @@ export default function VectorBoardWorkspace({
             </div>
           </div>
 
-          <div ref={wrapRef} className="relative min-h-0 flex-1 bg-neutral-200/40 p-3 sm:p-4">
+          <div
+            ref={wrapRef}
+            className="relative min-h-0 flex-1 bg-[var(--hover-strong)] p-3 sm:p-4"
+          >
             <canvas
               ref={canvasRef}
-              className="block h-full w-full max-w-none touch-none rounded-lg border border-black/[0.08] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.6)]"
+              className="block h-full w-full max-w-none touch-none rounded-lg border border-[var(--border)] shadow-[inset_0_0_0_1px_var(--inset-glint)]"
               aria-label="Vector drawing canvas"
               style={{ touchAction: 'none' }}
               onPointerDown={onPointerDown}
@@ -2899,13 +2902,13 @@ export default function VectorBoardWorkspace({
                 }
               }}
             />
-            <div className="pointer-events-none absolute bottom-3 right-3 flex items-center gap-1 rounded-md border border-black/[0.08] bg-white/90 px-2 py-1 text-[11px] font-medium text-neutral-600 shadow-sm backdrop-blur-sm">
+            <div className="pointer-events-none absolute bottom-3 right-3 flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--surface-overlay)] px-2 py-1 text-[11px] font-medium text-[var(--text-muted)] shadow-sm backdrop-blur-sm">
               {Math.round(viewScale * 100)}%
             </div>
-            <div className="pointer-events-auto absolute bottom-3 left-3 flex items-center gap-1 rounded-md border border-black/[0.08] bg-white/90 px-1 py-1 text-[11px] text-neutral-600 shadow-sm backdrop-blur-sm">
+            <div className="pointer-events-auto absolute bottom-3 left-3 flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--surface-overlay)] px-1 py-1 text-[11px] text-[var(--text-muted)] shadow-sm backdrop-blur-sm">
               <button
                 type="button"
-                className="rounded px-1.5 py-0.5 hover:bg-black/[0.06]"
+                className="rounded px-1.5 py-0.5 hover:bg-[var(--hover-strong)]"
                 title="Zoom out"
                 onClick={() => zoomAtCenter(1 / 1.2)}
               >
@@ -2913,7 +2916,7 @@ export default function VectorBoardWorkspace({
               </button>
               <button
                 type="button"
-                className="rounded px-1.5 py-0.5 hover:bg-black/[0.06]"
+                className="rounded px-1.5 py-0.5 hover:bg-[var(--hover-strong)]"
                 title="Reset zoom"
                 onClick={resetView}
               >
@@ -2921,7 +2924,7 @@ export default function VectorBoardWorkspace({
               </button>
               <button
                 type="button"
-                className="rounded px-1.5 py-0.5 hover:bg-black/[0.06]"
+                className="rounded px-1.5 py-0.5 hover:bg-[var(--hover-strong)]"
                 title="Fit to content"
                 onClick={fitView}
               >
@@ -2929,7 +2932,7 @@ export default function VectorBoardWorkspace({
               </button>
               <button
                 type="button"
-                className="rounded px-1.5 py-0.5 hover:bg-black/[0.06]"
+                className="rounded px-1.5 py-0.5 hover:bg-[var(--hover-strong)]"
                 title="Zoom in"
                 onClick={() => zoomAtCenter(1.2)}
               >

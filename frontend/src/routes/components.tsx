@@ -89,7 +89,10 @@ function ComponentsPage() {
   const [selectedColor, setSelectedColor] = useState(colorOptions[1])
 
   return (
-    <main className="min-h-[100dvh] bg-[var(--surface-subtle)] px-5 py-8 text-neutral-900 sm:px-8">
+    <main
+      data-theme="light"
+      className="min-h-[100dvh] bg-[var(--surface-subtle)] px-5 py-8 text-neutral-900 sm:px-8"
+    >
       <div className="mx-auto flex max-w-7xl flex-col gap-8">
         <header className="flex flex-col gap-6 rounded-[2rem] border border-black/[0.08] bg-white/78 p-6 shadow-[0_18px_50px_rgba(15,23,42,0.06)] backdrop-blur-md sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-3">

@@ -53,7 +53,7 @@ function CanvasPageControls({
         label="Duplicate page"
         size="md"
         variant="ghost"
-        className="rounded-lg text-neutral-700 hover:bg-black/[0.05] hover:text-neutral-900"
+        className="rounded-lg text-[var(--text-muted)] hover:bg-[var(--hover)] hover:text-[var(--text)]"
         onClick={() => onDuplicatePage(pageId)}
       />
       <IconButton
@@ -61,7 +61,7 @@ function CanvasPageControls({
         label="Add new page"
         size="md"
         variant="ghost"
-        className="rounded-lg text-neutral-700 hover:bg-black/[0.05] hover:text-neutral-900"
+        className="rounded-lg text-[var(--text-muted)] hover:bg-[var(--hover)] hover:text-[var(--text)]"
         onClick={() => onAddPage(pageId)}
       />
       {canDeletePage ? (
@@ -70,7 +70,7 @@ function CanvasPageControls({
           label="Delete page"
           size="md"
           variant="ghost"
-          className="rounded-lg text-neutral-700 hover:bg-black/[0.05] hover:text-neutral-900"
+          className="rounded-lg text-[var(--text-muted)] hover:bg-[var(--hover)] hover:text-[var(--text)]"
           onClick={() => onDeletePage(pageId)}
         />
       ) : null}

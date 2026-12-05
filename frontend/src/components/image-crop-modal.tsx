@@ -549,7 +549,7 @@ export default function ImageCropModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[200] flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-[200] flex items-center justify-center bg-[var(--backdrop)] p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-label="Crop image"
@@ -557,12 +557,12 @@ export default function ImageCropModal({
         if (e.target === e.currentTarget) onCancel()
       }}
     >
-      <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-black/10 bg-[var(--surface)] shadow-2xl">
-        <div className="flex items-center justify-between border-b border-black/10 px-4 py-3">
+      <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface-raised)] shadow-2xl">
+        <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3">
           <h2 className="m-0 text-base font-semibold text-[var(--text)]">Crop image</h2>
           <button
             type="button"
-            className="rounded-lg p-1.5 text-neutral-500 hover:bg-black/5 hover:text-neutral-800"
+            className="rounded-lg p-1.5 text-[var(--text-subtle)] hover:bg-[var(--hover)] hover:text-[var(--text)]"
             aria-label="Close"
             onClick={onCancel}
           >
@@ -570,10 +570,10 @@ export default function ImageCropModal({
           </button>
         </div>
 
-        <div className="border-b border-black/10 px-4 py-3">
+        <div className="border-b border-[var(--border)] px-4 py-3">
           <div className="mb-3 flex items-center justify-between gap-3">
             <span className="text-sm font-semibold text-[var(--text)]">Aspect ratio</span>
-            <span className="text-xs font-medium text-neutral-500">Image rotation</span>
+            <span className="text-xs font-medium text-[var(--text-subtle)]">Image rotation</span>
           </div>
           <div className="flex gap-2 overflow-x-auto pb-1">
             {ASPECT_PRESETS.map(preset => {
@@ -585,10 +585,10 @@ export default function ImageCropModal({
                   type="button"
                   className={[
                     'flex min-w-[5.75rem] flex-col items-center gap-1 rounded-xl border px-2.5 py-2 text-xs font-semibold outline-none',
-                    'hover:bg-black/[0.03] focus-visible:ring-2 focus-visible:ring-[var(--accent)]/40',
+                    'hover:bg-[var(--hover)] focus-visible:ring-2 focus-visible:ring-[var(--accent)]/40',
                     active
-                      ? 'border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_10%,white)] text-neutral-950 shadow-[0_0_0_2px_color-mix(in_srgb,var(--accent)_25%,transparent)]'
-                      : 'border-neutral-200 bg-white text-neutral-700',
+                      ? 'border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_10%,var(--surface-raised))] text-[var(--text)] shadow-[0_0_0_2px_color-mix(in_srgb,var(--accent)_25%,transparent)]'
+                      : 'border-[var(--border)] bg-[var(--surface-raised)] text-[var(--text-muted)]',
                   ].join(' ')}
                   title={preset.description}
                   aria-pressed={active}
@@ -615,12 +615,12 @@ export default function ImageCropModal({
             />
             <button
               type="button"
-              className="h-10 rounded-lg border border-black/10 bg-white px-3 text-sm font-semibold text-neutral-800 hover:bg-black/[0.04]"
+              className="h-10 rounded-lg border border-[var(--border)] bg-[var(--surface-raised)] px-3 text-sm font-semibold text-[var(--text)] hover:bg-[var(--hover)]"
               onClick={() => updateCropRotation(0)}
             >
               Auto
             </button>
-            <label className="flex h-10 min-w-[5rem] items-center rounded-lg border border-black/10 bg-white px-2">
+            <label className="flex h-10 min-w-[5rem] items-center rounded-lg border border-[var(--border)] bg-[var(--surface-raised)] px-2">
               <span className="sr-only">Image rotation degrees</span>
               <input
                 type="number"
@@ -631,7 +631,7 @@ export default function ImageCropModal({
                 className="min-w-0 flex-1 border-0 bg-transparent text-center text-sm font-medium outline-none"
                 onChange={e => updateCropRotation(Number(e.target.value))}
               />
-              <span className="text-xs font-medium text-neutral-500">°</span>
+              <span className="text-xs font-medium text-[var(--text-subtle)]">°</span>
             </label>
           </div>
         </div>
@@ -678,7 +678,7 @@ export default function ImageCropModal({
           </div>
         </div>
 
-        <div className="flex justify-end gap-2.5 border-t border-black/10 px-4 py-3">
+        <div className="flex justify-end gap-2.5 border-t border-[var(--border)] px-4 py-3">
           <Button
             variant="secondary"
             size="md"

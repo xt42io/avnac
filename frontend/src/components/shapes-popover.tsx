@@ -66,7 +66,7 @@ export default function ShapesPopover({ open, disabled, anchorRef, onClose, onPi
       role="menu"
       style={{ transform: `translateX(${shiftX}px)` }}
       className={[
-        'absolute left-0 z-[60] min-w-[11rem] overflow-hidden rounded-xl border border-black/[0.08] bg-white py-1 shadow-[0_12px_40px_rgba(0,0,0,0.12)]',
+        'absolute left-0 z-[60] min-w-[11rem] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface-raised)] py-1 shadow-[0_12px_40px_rgba(0,0,0,0.12)]',
         openUpward ? 'bottom-full mb-2' : 'top-full mt-2',
       ].join(' ')}
     >
@@ -75,7 +75,7 @@ export default function ShapesPopover({ open, disabled, anchorRef, onClose, onPi
           key={kind}
           type="button"
           role="menuitem"
-          className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm text-neutral-800 outline-none hover:bg-black/[0.05]"
+          className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm text-[var(--text)] outline-none hover:bg-[var(--hover)]"
           onClick={() => {
             onPick(kind)
             onClose()
@@ -84,7 +84,7 @@ export default function ShapesPopover({ open, disabled, anchorRef, onClose, onPi
           <HugeiconsIcon icon={icon} size={18} strokeWidth={1.75} />
           <span>{label}</span>
           {kind === 'rect' ? (
-            <span className="ml-auto text-[10px] text-neutral-400">default</span>
+            <span className="ml-auto text-[10px] text-[var(--text-faint)]">default</span>
           ) : null}
         </button>
       ))}

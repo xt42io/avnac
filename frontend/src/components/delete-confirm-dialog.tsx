@@ -52,14 +52,14 @@ export default function DeleteConfirmDialog({
         if (e.target === e.currentTarget) onClose()
       }}
     >
-      <div className="absolute inset-0 bg-black/35 backdrop-blur-[2px]" aria-hidden />
+      <div className="absolute inset-0 bg-[var(--backdrop)] backdrop-blur-[2px]" aria-hidden />
       <div
         ref={panelRef}
         role="alertdialog"
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descId}
-        className="relative z-[1] w-full max-w-md rounded-2xl border border-[var(--line)] bg-[var(--surface)]/95 p-6 backdrop-blur-md sm:p-8"
+        className="relative z-[1] w-full max-w-md rounded-2xl border border-[var(--line)] bg-[var(--surface-raised)]/95 p-6 backdrop-blur-md sm:p-8"
         onMouseDown={e => e.stopPropagation()}
       >
         <h2
@@ -74,7 +74,7 @@ export default function DeleteConfirmDialog({
         <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end sm:gap-2">
           <button
             type="button"
-            className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-black/[0.14] bg-white px-6 py-2.5 text-[15px] font-medium text-[var(--text)] transition-colors hover:bg-black/[0.04] sm:w-auto"
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-raised)] px-6 py-2.5 text-[15px] font-medium text-[var(--text)] transition-colors hover:bg-[var(--hover)] sm:w-auto"
             onClick={onClose}
           >
             {cancelLabel}

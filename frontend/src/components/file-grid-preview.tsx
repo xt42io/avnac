@@ -53,7 +53,7 @@ export default function FileGridPreview({
   return (
     <div
       className={[
-        'flex h-full w-full items-center justify-center bg-black/[0.04]',
+        'flex h-full w-full items-center justify-center bg-[var(--hover)]',
         failed ? '' : 'animate-pulse',
         className,
       ].join(' ')}

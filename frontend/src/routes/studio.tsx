@@ -307,7 +307,7 @@ function StudioPage() {
   }
 
   return (
-    <main className="landing-page">
+    <main data-theme="light" className="landing-page">
       <section className="hero-page relative flex min-h-dvh flex-col justify-center overflow-hidden px-5 py-16 sm:px-10 sm:py-20 lg:px-16 lg:py-24">
         <div className="hero-bg-orb hero-bg-orb-a" aria-hidden="true" />
         <div className="hero-bg-orb hero-bg-orb-b" aria-hidden="true" />
