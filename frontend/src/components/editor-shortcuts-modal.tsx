@@ -13,6 +13,8 @@ const ROWS: ShortcutRow[] = [
   { keys: 'Arrow keys', action: 'Nudge selection 1px' },
   { keys: 'Shift + Arrow keys', action: 'Nudge selection 10px' },
   { keys: 'Delete / Backspace', action: 'Delete selection' },
+  { keys: 'Shift + H', action: 'Flip selection horizontally' },
+  { keys: 'Shift + V', action: 'Flip selection vertically' },
   { keys: 'Option/Alt + drag', action: 'Duplicate while dragging (canvas)' },
   {
     keys: 'Vector board — tools',

@@ -92,6 +92,7 @@ export function CanvasStage() {
     duplicatePage,
     duplicateElement,
     distributeGroupSpacing,
+    flipSelection,
     groupSelection,
     onArtboardPointerEnter,
     onArtboardPointerLeave,
@@ -131,6 +132,8 @@ export function CanvasStage() {
     selectedObjects,
     selectedSingle,
     selectionBounds,
+    selectionFlippedX,
+    selectionFlippedY,
     snapGuides,
     textDraft,
     textEditingId,
@@ -225,6 +228,9 @@ export function CanvasStage() {
                     onDuplicate={duplicateElement}
                     onToggleLock={toggleElementLock}
                     onDelete={deleteSelection}
+                    flippedX={selectionFlippedX}
+                    flippedY={selectionFlippedY}
+                    onFlip={flipSelection}
                     onCopy={copyElementToClipboard}
                     onPaste={pasteFromClipboard}
                     onAlign={alignElementToArtboard}
