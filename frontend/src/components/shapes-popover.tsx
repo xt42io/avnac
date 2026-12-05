@@ -8,7 +8,7 @@ import {
   StarIcon,
 } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react'
-import { type RefObject, useCallback, useRef } from 'react'
+import { type RefObject, useCallback, useEffect, useRef } from 'react'
 import { useViewportAwarePopoverPlacement } from '../hooks/use-viewport-aware-popover'
 
 export type PopoverShapeKind = 'rect' | 'ellipse' | 'polygon' | 'star' | 'line' | 'arrow'
@@ -57,6 +57,25 @@ export default function ShapesPopover({ open, disabled, anchorRef, onClose, onPi
     pickPanel,
     'left',
   )
+
+  useEffect(() => {
+    if (!open || disabled) return
+    const onDown = (e: MouseEvent) => {
+      if (anchorRef.current?.contains(e.target as Node)) return
+      onClose()
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.preventDefault()
+      onClose()
+    }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open, disabled, anchorRef, onClose])
 
   if (!open || disabled) return null
 
