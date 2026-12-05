@@ -69,6 +69,7 @@ const formatMeta: Record<ExportImageFormat, { label: string; note: string }> = {
 type Props = {
   disabled?: boolean
   getPages?: () => ExportPageOption[] | Promise<ExportPageOption[]>
+  getSelectionCount?: () => number
   onExport: (opts: ExportImageOptions) => void
 }
 
@@ -172,10 +173,17 @@ function PagePreviewThumb({ page }: { page: ExportPageOption }) {
   )
 }
 
-export default function EditorExportMenu({ disabled, getPages, onExport }: Props) {
+export default function EditorExportMenu({
+  disabled,
+  getPages,
+  getSelectionCount,
+  onExport,
+}: Props) {
   const [open, setOpen] = useState(false)
   const [formatOpen, setFormatOpen] = useState(false)
   const [pagesOpen, setPagesOpen] = useState(false)
+  const [selectionCount, setSelectionCount] = useState(0)
+  const [selectionOnly, setSelectionOnly] = useState(false)
   const [opts, setOpts] = useState<ExportImageOptions>(DEFAULT_EXPORT)
   const [pages, setPages] = useState<ExportPageOption[]>([])
   const [selectedPageIds, setSelectedPageIds] = useState<string[]>([])
@@ -308,7 +316,13 @@ export default function EditorExportMenu({ disabled, getPages, onExport }: Props
         aria-expanded={open}
         aria-haspopup="dialog"
         title="Export"
-        onClick={() => setOpen(o => !o)}
+        onClick={() => {
+          if (!open) {
+            setSelectionCount(getSelectionCount?.() ?? 0)
+            setSelectionOnly(false)
+          }
+          setOpen(o => !o)
+        }}
       >
         <HugeiconsIcon
           icon={FileExportIcon}
@@ -344,13 +358,20 @@ export default function EditorExportMenu({ disabled, getPages, onExport }: Props
 
           <div className="space-y-3.5 p-3.5">
             {hasMultiplePages ? (
-              <div className="rounded-2xl border border-black/[0.06] bg-white p-3">
+              <div
+                className={[
+                  'rounded-2xl border border-black/[0.06] bg-white p-3 transition-opacity',
+                  selectionOnly ? 'pointer-events-none opacity-40' : '',
+                ].join(' ')}
+                aria-disabled={selectionOnly}
+              >
                 <div className="mb-2 flex items-center justify-between gap-3 text-[12px] font-semibold uppercase tracking-[0.12em] text-neutral-500">
                   Pages
                 </div>
                 <div className="relative">
                   <button
                     type="button"
+                    disabled={selectionOnly}
                     aria-haspopup="dialog"
                     aria-expanded={pagesOpen}
                     className="flex h-11 w-full items-center justify-between gap-3 rounded-xl border border-black/[0.08] bg-black/[0.02] px-3 text-left outline-none transition-[border-color,background-color,box-shadow] hover:bg-black/[0.035] focus-visible:border-neutral-900/20 focus-visible:bg-white focus-visible:shadow-[0_0_0_3px_rgba(0,0,0,0.04)]"
@@ -610,11 +631,43 @@ export default function EditorExportMenu({ disabled, getPages, onExport }: Props
               ) : null}
             </div>
 
+            <label
+              className={[
+                'flex items-start gap-2.5 rounded-2xl border border-black/[0.06] bg-white p-3',
+                selectionCount > 0 ? 'cursor-pointer' : 'cursor-not-allowed opacity-40',
+              ].join(' ')}
+            >
+              <input
+                type="checkbox"
+                checked={selectionOnly}
+                disabled={selectionCount === 0}
+                onChange={e => {
+                  setSelectionOnly(e.target.checked)
+                  setPagesOpen(false)
+                }}
+                className="sr-only"
+              />
+              <SelectionIndicator active={selectionOnly} />
+              <span className="min-w-0">
+                <span className="block text-[13px] font-medium text-neutral-800">
+                  Selection only
+                </span>
+                <span className="block text-[11.5px] leading-relaxed text-neutral-500">
+                  {selectionCount > 0
+                    ? 'Export just the selected objects, cropped to them.'
+                    : 'Select something on the canvas first.'}
+                </span>
+              </span>
+            </label>
+
             <div className="flex items-center justify-between gap-3 rounded-2xl border border-black/[0.06] bg-black/[0.02] px-3 py-2.5">
               <div className="min-w-0">
                 <div className="text-[12px] font-medium text-neutral-700">
                   {formatMeta[opts.format].label}
-                  {hasMultiplePages && pageRangeSummary ? ` • Pages ${pageRangeSummary}` : ''}
+                  {hasMultiplePages && pageRangeSummary && !selectionOnly
+                    ? ` • Pages ${pageRangeSummary}`
+                    : ''}
+                  {selectionOnly ? ' • Selection' : ''}
                   {opts.format !== 'pdf' ? ` • ${mult}x` : ''}
                   {transparentAllowed && opts.transparent ? ' • Transparent' : ''}
                   {opts.format === 'pdf' && opts.flattenPdf ? ' • Flattened' : ''}
@@ -628,8 +681,9 @@ export default function EditorExportMenu({ disabled, getPages, onExport }: Props
                   const finalOpts = {
                     ...opts,
                     multiplier: exportMult,
-                    pageIds: hasMultiplePages ? selectedPageIds : undefined,
+                    pageIds: hasMultiplePages && !selectionOnly ? selectedPageIds : undefined,
                     transparent: transparentAllowed ? opts.transparent : false,
+                    crop: selectionOnly ? ('selection' as const) : opts.crop,
                   }
                   posthog.capture('image_exported', {
                     format: finalOpts.format,

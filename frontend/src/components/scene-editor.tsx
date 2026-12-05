@@ -169,6 +169,7 @@ function isPointerOnSceneObject(target: EventTarget | null) {
 export type SceneEditorHandle = {
   exportImage: (opts?: ExportImageOptions) => void
   getExportPages: () => Promise<ExportPageOption[]>
+  getSelectionCount: () => number
   saveDocument: () => void
   loadDocument: (file: File) => Promise<void>
 }
@@ -1676,6 +1677,72 @@ const SceneEditor = forwardRef<SceneEditorHandle, SceneEditorProps>(function Sce
             : defaultExportPages
           const exportPages = filteredPages.length > 0 ? filteredPages : defaultExportPages
 
+          if (opts?.crop === 'selection' && selectedObjects.length > 0) {
+            const currentPage =
+              defaultExportPages.find(page => page.id === doc.activePageId) ?? defaultExportPages[0]
+            const selectedObjectIds = new Set(selectedObjects.map(obj => obj.id))
+            const pageDoc = pageExportDocument(doc, currentPage)
+            const selectionDoc = {
+              ...pageDoc,
+              objects: pageDoc.objects.filter(obj => selectedObjectIds.has(obj.id)),
+            }
+            const bounds = getSelectionBounds(selectedObjects)
+            if (bounds) {
+              const pad = Math.max(
+                0,
+                ...selectedObjects.map(obj => {
+                  const strokeOverflow =
+                    'strokeWidth' in obj && obj.strokeWidth > 0
+                      ? (obj.strokeWidth / 2) * Math.SQRT2
+                      : 0
+                  const shadowOverflow = obj.shadow
+                    ? obj.shadow.blur +
+                      Math.max(Math.abs(obj.shadow.offsetX), Math.abs(obj.shadow.offsetY))
+                    : 0
+                  return strokeOverflow + shadowOverflow
+                }),
+              )
+              const left = Math.floor(bounds.left - pad)
+              const top = Math.floor(bounds.top - pad)
+              const region = {
+                left,
+                top,
+                width: Math.max(1, Math.ceil(bounds.left + bounds.width + pad) - left),
+                height: Math.max(1, Math.ceil(bounds.top + bounds.height + pad) - top),
+              }
+              if (format === 'pdf') {
+                const { jsPDF } = await import('jspdf')
+                const url = await renderAvnacDocumentToDataUrl(selectionDoc, vectorBoardDocs, {
+                  format: 'png',
+                  multiplier,
+                  transparent: false,
+                  region,
+                })
+                const pdf = new jsPDF({
+                  orientation: region.width >= region.height ? 'landscape' : 'portrait',
+                  unit: 'px',
+                  format: [region.width, region.height],
+                  hotfixes: ['px_scaling'],
+                  compress: true,
+                })
+                pdf.addImage(url, 'PNG', 0, 0, region.width, region.height)
+                pdf.save(`${fileBase}-selection.pdf`)
+                return
+              }
+              const url = await renderAvnacDocumentToDataUrl(selectionDoc, vectorBoardDocs, {
+                format,
+                multiplier,
+                transparent,
+                region,
+              })
+              const a = document.createElement('a')
+              a.href = url
+              a.download = `${fileBase}-selection.${format}`
+              a.click()
+              return
+            }
+          }
+
           if (format === 'pdf') {
             const { jsPDF } = await import('jspdf')
             let pdf: InstanceType<typeof jsPDF> | null = null
@@ -1756,7 +1823,7 @@ const SceneEditor = forwardRef<SceneEditorHandle, SceneEditorProps>(function Sce
         }
       })()
     },
-    [doc, vectorBoardDocs],
+    [doc, selectedObjects, vectorBoardDocs],
   )
 
   const getExportPages = useCallback(async (): Promise<ExportPageOption[]> => {
@@ -1773,12 +1840,13 @@ const SceneEditor = forwardRef<SceneEditorHandle, SceneEditorProps>(function Sce
     )
   }, [doc, vectorBoardDocs])
 
-  useImperativeHandle(ref, () => ({ exportImage, getExportPages, saveDocument, loadDocument }), [
-    exportImage,
-    getExportPages,
-    saveDocument,
-    loadDocument,
-  ])
+  const getSelectionCount = useCallback(() => selectedObjects.length, [selectedObjects])
+
+  useImperativeHandle(
+    ref,
+    () => ({ exportImage, getExportPages, getSelectionCount, saveDocument, loadDocument }),
+    [exportImage, getExportPages, getSelectionCount, saveDocument, loadDocument],
+  )
 
   const onZoomSliderChange = useCallback((pct: number) => {
     zoomUserAdjustedRef.current = true
