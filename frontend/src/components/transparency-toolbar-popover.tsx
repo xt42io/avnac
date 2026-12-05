@@ -1,19 +1,36 @@
 import { TransparencyIcon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { useViewportAwarePopoverPlacement } from '../hooks/use-viewport-aware-popover'
+import { type SceneBlendMode, sceneBlendModeLabel } from '../lib/avnac-blend-mode'
+import BlendModeSelect from './blend-mode-select'
 import EditorRangeSlider from './editor-range-slider'
 import { floatingToolbarIconButton, floatingToolbarPopoverClass } from './floating-toolbar-shell'
 
-const PANEL_ESTIMATE_H = 120
+const PANEL_ESTIMATE_H = 180
 
 type Props = {
   opacityPct: number
   onChange: (opacityPct: number) => void
+  /** 'mixed' when the selected objects use different modes. */
+  blendMode: SceneBlendMode | 'mixed'
+  onBlendModeChange: (mode: SceneBlendMode) => void
 }
 
-export default function TransparencyToolbarPopover({ opacityPct, onChange }: Props) {
+export default function TransparencyToolbarPopover({
+  opacityPct,
+  onChange,
+  blendMode,
+  onBlendModeChange,
+}: Props) {
   const [open, setOpen] = useState(false)
+  const blendLabelId = useId()
+  const blendSummary =
+    blendMode === 'normal'
+      ? null
+      : blendMode === 'mixed'
+        ? 'mixed blend modes'
+        : `${sceneBlendModeLabel(blendMode)} blend`
   const rootRef = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const pickPanel = useCallback(() => panelRef.current, [])
@@ -40,8 +57,8 @@ export default function TransparencyToolbarPopover({ opacityPct, onChange }: Pro
       <button
         type="button"
         className={[floatingToolbarIconButton(open, { wide: true }), 'gap-1 px-2'].join(' ')}
-        aria-label={`Transparency, ${opacityPct}%`}
-        title="Transparency"
+        aria-label={`Transparency, ${opacityPct}%${blendSummary ? `, ${blendSummary}` : ''}`}
+        title={blendSummary ? `Transparency (${blendSummary})` : 'Transparency'}
         aria-expanded={open}
         aria-haspopup="dialog"
         onClick={() => setOpen(o => !o)}
@@ -61,6 +78,8 @@ export default function TransparencyToolbarPopover({ opacityPct, onChange }: Pro
           ].join(' ')}
           style={{
             transform: `translateX(calc(-50% + ${shiftX}px))`,
+            // The blend mode list hangs below the panel.
+            overflow: 'visible',
           }}
         >
           <div className="mb-2 flex items-center justify-between gap-3">
@@ -78,6 +97,10 @@ export default function TransparencyToolbarPopover({ opacityPct, onChange }: Pro
             aria-valuenow={opacityPct}
             trackClassName="w-full"
           />
+          <div id={blendLabelId} className="mt-3 mb-1.5 text-[13px] font-medium text-neutral-800">
+            Blend mode
+          </div>
+          <BlendModeSelect labelId={blendLabelId} value={blendMode} onChange={onBlendModeChange} />
         </div>
       ) : null}
     </div>

@@ -62,7 +62,7 @@ export function EditorSelectionToolbar() {
   return (
     <div
       ref={selectionToolsRef}
-      className="pointer-events-none absolute left-1/2 -top-3 z-30 -translate-x-1/2"
+      className="pointer-events-none absolute left-1/2 -top-3 z-40 -translate-x-1/2"
     >
       {showTextToolbar ? (
         <div className="pointer-events-auto">

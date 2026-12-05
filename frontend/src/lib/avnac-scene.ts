@@ -1,4 +1,5 @@
 import type { BgValue } from '../components/background-popover'
+import { isSceneBlendMode, type SceneBlendMode } from './avnac-blend-mode'
 import { cloneIconSvg, normalizeIconSvg, type SceneIconSvg } from './avnac-icon'
 import { parseShadowColor, type ShadowUi } from './avnac-shadow'
 import type { ArrowLineStyle, ArrowPathType, AvnacShapeMeta } from './avnac-shape-meta'
@@ -30,6 +31,8 @@ export type SceneObjectBase = {
   height: number
   rotation: number
   opacity: number
+  /** Omitted when 'normal'. */
+  blendMode?: SceneBlendMode
   visible: boolean
   locked: boolean
   name?: string
@@ -357,6 +360,9 @@ function baseObjectFromUnknown(
           ? raw.opacityPct / 100
           : 1,
     ),
+    ...(isSceneBlendMode(raw.blendMode) && raw.blendMode !== 'normal'
+      ? { blendMode: raw.blendMode }
+      : {}),
     visible: raw.visible !== false,
     locked: raw.locked === true,
     name: typeof raw.name === 'string' ? raw.name : undefined,
