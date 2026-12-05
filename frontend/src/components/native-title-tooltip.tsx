@@ -16,20 +16,25 @@ function positionTip(el: Element, text: string): TipState {
   const r = el.getBoundingClientRect()
   const midX = r.left + r.width / 2
   const estH = 36
-  const belowY = r.bottom + GAP
-  const placeAbove = belowY + estH > window.innerHeight - VIEWPORT_PAD
-  const top = placeAbove ? r.top - GAP - estH : belowY
+  const fitsBelow = r.bottom + GAP + estH <= window.innerHeight - VIEWPORT_PAD
+  const fitsAbove = r.top - GAP - estH >= VIEWPORT_PAD
+  const prefersAbove = el.closest('[data-tooltip-placement="top"]') !== null
+  const placeAbove = prefersAbove ? fitsAbove || !fitsBelow : !fitsBelow
   return {
     text,
     left: midX,
-    top,
+    // When above, the label is shifted up by its own height (see the render), so anchor its
+    // bottom edge here rather than subtracting an estimated height as well.
+    top: placeAbove ? r.top - GAP : r.bottom + GAP,
     placeAbove,
   }
 }
 
 /**
  * Replaces delayed native `title` tooltips with a styled floating label.
- * Elements can opt out with `data-no-native-title-tooltip`.
+ * Elements can opt out with `data-no-native-title-tooltip`. The label opens below its element
+ * unless there's no room; add `data-tooltip-placement="top"` to open it above when it fits,
+ * e.g. so it doesn't cover controls underneath.
  */
 export default function NativeTitleTooltip() {
   const [tip, setTip] = useState<TipState | null>(null)

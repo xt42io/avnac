@@ -457,6 +457,7 @@ export default function ShapeOptionsToolbar({
                   }`}
                   aria-label={label}
                   title={label}
+                  data-tooltip-placement="top"
                 >
                   {lineStyleIcon(style)}
                 </button>
