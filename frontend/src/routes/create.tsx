@@ -6,6 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import DocumentMigrationDialog from '../components/document-migration-dialog'
 import EditorExportMenu from '../components/editor-export-menu'
 import SceneEditor, { type SceneEditorHandle } from '../components/scene-editor'
+import ThemeToggle from '../components/theme-toggle'
 import { buttonClassName, iconButtonClassName, Kicker, Surface, Text } from '../components/ui'
 import { useEditorUnsupportedOnThisDevice } from '../hooks/use-editor-device-support'
 import {
@@ -113,7 +114,7 @@ function CreatePage() {
         <div className="hero-grid" aria-hidden="true" />
 
         <div className="relative z-[1] mx-auto flex w-full max-w-2xl flex-1 items-center justify-center">
-          <div className="w-full rounded-[2rem] border border-[var(--line)] bg-white/82 p-7 text-center shadow-[0_24px_80px_rgba(0,0,0,0.08)] backdrop-blur-md sm:p-10">
+          <div className="w-full rounded-[2rem] border border-[var(--line)] bg-[var(--surface-overlay)] p-7 text-center shadow-[0_24px_80px_rgba(0,0,0,0.08)] backdrop-blur-md sm:p-10">
             <Kicker className="landing-kicker mb-3">Desktop Only</Kicker>
             <h1 className="display-title text-[clamp(2rem,8vw,3rem)] font-medium leading-[1.04] tracking-[-0.03em] text-[var(--text)]">
               The editor is not available on mobile.
@@ -138,7 +139,8 @@ function CreatePage() {
                 className={buttonClassName({
                   variant: 'secondary',
                   size: 'lg',
-                  className: 'rounded-full border-black/[0.14] bg-white/70 px-8',
+                  className:
+                    'rounded-full border-[var(--border-strong)] bg-[var(--surface-overlay)] px-8',
                 })}
               >
                 Back home
@@ -188,6 +190,13 @@ function CreatePage() {
           />
         </div>
         <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <ThemeToggle
+            className={iconButtonClassName({
+              size: 'lg',
+              variant: 'ghost',
+              className: 'rounded-full text-[var(--text-muted)]',
+            })}
+          />
           <EditorExportMenu
             disabled={!editorReady}
             getPages={() => editorRef.current?.getExportPages() ?? []}
@@ -200,7 +209,7 @@ function CreatePage() {
           <Surface
             variant="panel"
             padding="none"
-            className="flex min-h-0 flex-1 items-center justify-center rounded-[2rem] border-[var(--line)] bg-white/60 shadow-none"
+            className="flex min-h-0 flex-1 items-center justify-center rounded-[2rem] border-[var(--line)] bg-[var(--surface)]/60 shadow-none"
           >
             <Text className="text-sm font-medium text-[var(--text-muted)]">
               {legacyBlocked ? 'Legacy file detected' : 'Loading file…'}

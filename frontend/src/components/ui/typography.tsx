@@ -4,11 +4,11 @@ import { cx } from './utils'
 type BadgeTone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger' | 'magic'
 
 const badgeTones: Record<BadgeTone, string> = {
-  neutral: 'border-black/[0.08] bg-black/[0.04] text-neutral-600',
+  neutral: 'border-[var(--border)] bg-[var(--hover)] text-[var(--text-muted)]',
   accent: 'border-orange-200 bg-orange-50 text-orange-700',
   success: 'border-emerald-200 bg-emerald-50 text-emerald-700',
   warning: 'border-amber-200 bg-amber-50 text-amber-800',
-  danger: 'border-red-200 bg-red-50 text-red-700',
+  danger: 'border-[var(--danger)]/30 bg-[var(--danger-soft)] text-[var(--danger)]',
   magic: 'border-[#8B3DFF]/18 bg-[#8B3DFF]/8 text-[#6838ce]',
 }
 
@@ -75,7 +75,7 @@ export function SectionTitle({
 }: ComponentPropsWithoutRef<'h2'> & { children: ReactNode }) {
   return (
     <h2
-      className={cx('m-0 text-xl font-semibold leading-tight text-neutral-950', className)}
+      className={cx('m-0 text-xl font-semibold leading-tight text-[var(--text)]', className)}
       {...props}
     >
       {children}
@@ -96,9 +96,9 @@ export function Text({
     <p
       className={cx(
         'm-0 leading-6',
-        tone === 'default' && 'text-neutral-900',
-        tone === 'muted' && 'text-neutral-600',
-        tone === 'subtle' && 'text-neutral-500',
+        tone === 'default' && 'text-[var(--text)]',
+        tone === 'muted' && 'text-[var(--text-muted)]',
+        tone === 'subtle' && 'text-[var(--text-subtle)]',
         className,
       )}
       {...props}
@@ -120,7 +120,7 @@ export function StatusDot({
       aria-hidden
       className={cx(
         'inline-block size-2 rounded-full',
-        tone === 'neutral' && 'bg-neutral-400',
+        tone === 'neutral' && 'bg-[var(--text-faint)]',
         tone === 'success' && 'bg-emerald-500',
         tone === 'warning' && 'bg-amber-500',
         tone === 'danger' && 'bg-red-500',

@@ -57,7 +57,7 @@ export default function ShadowToolbarPopover({ value, shadowActive, onChange }: 
         onClick={() => setOpen(o => !o)}
       >
         <HugeiconsIcon icon={BackgroundIcon} size={18} strokeWidth={1.75} />
-        <span className="min-w-[2.25rem] text-left text-xs font-medium tabular-nums text-neutral-700">
+        <span className="min-w-[2.25rem] text-left text-xs font-medium tabular-nums text-[var(--text-muted)]">
           {shadowActive ? `${blur}` : '—'}
         </span>
       </button>
@@ -74,21 +74,21 @@ export default function ShadowToolbarPopover({ value, shadowActive, onChange }: 
           }}
         >
           <div className="mb-3 flex items-center justify-between gap-2">
-            <span className="text-[13px] font-medium text-neutral-800">Shadow</span>
-            <label className="flex cursor-pointer items-center gap-1.5 text-[12px] text-neutral-600">
-              <span className="text-neutral-500">Color</span>
+            <span className="text-[13px] font-medium text-[var(--text)]">Shadow</span>
+            <label className="flex cursor-pointer items-center gap-1.5 text-[12px] text-[var(--text-muted)]">
+              <span className="text-[var(--text-subtle)]">Color</span>
               <input
                 type="color"
                 value={/^#[0-9A-Fa-f]{6}$/.test(value.colorHex) ? value.colorHex : '#000000'}
                 onChange={e => onChange({ ...value, colorHex: e.target.value })}
-                className="h-7 w-9 cursor-pointer rounded border border-black/15 bg-white p-0"
+                className="h-7 w-9 cursor-pointer rounded border border-[var(--border-strong)] bg-[var(--surface-raised)] p-0"
                 aria-label="Shadow color"
               />
             </label>
           </div>
           <div className="mb-2 flex items-center justify-between gap-3">
-            <span className="text-[12px] font-medium text-neutral-600">Blur</span>
-            <span className="text-[12px] tabular-nums text-neutral-500">{blur}px</span>
+            <span className="text-[12px] font-medium text-[var(--text-muted)]">Blur</span>
+            <span className="text-[12px] tabular-nums text-[var(--text-subtle)]">{blur}px</span>
           </div>
           <EditorRangeSlider
             min={0}
@@ -99,8 +99,8 @@ export default function ShadowToolbarPopover({ value, shadowActive, onChange }: 
             trackClassName="mb-3 w-full"
           />
           <div className="mb-2 flex items-center justify-between gap-3">
-            <span className="text-[12px] font-medium text-neutral-600">Opacity</span>
-            <span className="text-[12px] tabular-nums text-neutral-500">{op}%</span>
+            <span className="text-[12px] font-medium text-[var(--text-muted)]">Opacity</span>
+            <span className="text-[12px] tabular-nums text-[var(--text-subtle)]">{op}%</span>
           </div>
           <EditorRangeSlider
             min={0}
@@ -111,8 +111,8 @@ export default function ShadowToolbarPopover({ value, shadowActive, onChange }: 
             trackClassName="mb-3 w-full"
           />
           <div className="mb-2 flex items-center justify-between gap-3">
-            <span className="text-[12px] font-medium text-neutral-600">Offset X</span>
-            <span className="text-[12px] tabular-nums text-neutral-500">{ox}px</span>
+            <span className="text-[12px] font-medium text-[var(--text-muted)]">Offset X</span>
+            <span className="text-[12px] tabular-nums text-[var(--text-subtle)]">{ox}px</span>
           </div>
           <EditorRangeSlider
             min={-OFFSET_MAX}
@@ -123,8 +123,8 @@ export default function ShadowToolbarPopover({ value, shadowActive, onChange }: 
             trackClassName="mb-3 w-full"
           />
           <div className="mb-2 flex items-center justify-between gap-3">
-            <span className="text-[12px] font-medium text-neutral-600">Offset Y</span>
-            <span className="text-[12px] tabular-nums text-neutral-500">{oy}px</span>
+            <span className="text-[12px] font-medium text-[var(--text-muted)]">Offset Y</span>
+            <span className="text-[12px] tabular-nums text-[var(--text-subtle)]">{oy}px</span>
           </div>
           <EditorRangeSlider
             min={-OFFSET_MAX}

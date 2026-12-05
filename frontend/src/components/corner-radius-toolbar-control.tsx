@@ -61,7 +61,7 @@ export default function CornerRadiusToolbarControl({ value, max, onChange, disab
         }}
       >
         <HugeiconsIcon icon={RadiusIcon} size={18} strokeWidth={1.75} />
-        <span className="min-w-[2.25rem] text-left text-xs font-medium tabular-nums text-neutral-700">
+        <span className="min-w-[2.25rem] text-left text-xs font-medium tabular-nums text-[var(--text-muted)]">
           {rounded}px
         </span>
       </button>
@@ -78,8 +78,8 @@ export default function CornerRadiusToolbarControl({ value, max, onChange, disab
           }}
         >
           <div className="mb-2 flex items-center justify-between gap-3">
-            <span className="text-[13px] font-medium text-neutral-800">Corner radius</span>
-            <span className="text-[13px] tabular-nums text-neutral-600">{rounded}px</span>
+            <span className="text-[13px] font-medium text-[var(--text)]">Corner radius</span>
+            <span className="text-[13px] tabular-nums text-[var(--text-muted)]">{rounded}px</span>
           </div>
           <EditorRangeSlider
             min={0}

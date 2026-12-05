@@ -130,14 +130,14 @@ function SpacingGapControl({
 
   return (
     <div className="px-3 py-2">
-      <div className="mb-1.5 flex items-center gap-2 text-[12px] font-medium text-neutral-600">
-        <span className="text-neutral-500">{icon}</span>
+      <div className="mb-1.5 flex items-center gap-2 text-[12px] font-medium text-[var(--text-muted)]">
+        <span className="text-[var(--text-subtle)]">{icon}</span>
         <span>{label}</span>
       </div>
-      <div className="grid grid-cols-[1.75rem_minmax(3.75rem,1fr)_1.75rem] overflow-hidden rounded-lg border border-black/10 bg-white">
+      <div className="grid grid-cols-[1.75rem_minmax(3.75rem,1fr)_1.75rem] overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface-raised)]">
         <button
           type="button"
-          className="flex h-8 items-center justify-center text-neutral-600 hover:bg-black/[0.05]"
+          className="flex h-8 items-center justify-center text-[var(--text-muted)] hover:bg-[var(--hover)]"
           aria-label={`Decrease ${label.toLowerCase()}`}
           onClick={() => stepBy(-GROUP_SPACING_STEP)}
         >
@@ -148,7 +148,7 @@ function SpacingGapControl({
           inputMode="decimal"
           value={editing ? draft : displayValue}
           placeholder="Mixed"
-          className="h-8 min-w-0 border-x border-black/10 px-1.5 text-center text-[12px] font-medium tabular-nums text-neutral-900 outline-none placeholder:text-neutral-500 focus:bg-neutral-50"
+          className="h-8 min-w-0 border-x border-[var(--border)] px-1.5 text-center text-[12px] font-medium tabular-nums text-[var(--text)] outline-none placeholder:text-[var(--text-subtle)] focus:bg-[var(--surface-subtle)]"
           aria-label={label}
           onFocus={e => {
             skipCommitRef.current = false
@@ -173,7 +173,7 @@ function SpacingGapControl({
         />
         <button
           type="button"
-          className="flex h-8 items-center justify-center text-neutral-600 hover:bg-black/[0.05]"
+          className="flex h-8 items-center justify-center text-[var(--text-muted)] hover:bg-[var(--hover)]"
           aria-label={`Increase ${label.toLowerCase()}`}
           onClick={() => stepBy(GROUP_SPACING_STEP)}
         >
@@ -567,7 +567,7 @@ const CanvasElementToolbar = forwardRef<HTMLDivElement, CanvasElementToolbarProp
                       <button
                         type="button"
                         role="menuitem"
-                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] font-medium text-neutral-800 hover:bg-black/[0.05]"
+                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] font-medium text-[var(--text)] hover:bg-[var(--hover)]"
                         onClick={() => {
                           onCopy()
                           setMoreOpen(false)
@@ -577,14 +577,14 @@ const CanvasElementToolbar = forwardRef<HTMLDivElement, CanvasElementToolbarProp
                           icon={Copy01Icon}
                           size={18}
                           strokeWidth={1.75}
-                          className="shrink-0 text-neutral-600"
+                          className="shrink-0 text-[var(--text-muted)]"
                         />
                         Copy
                       </button>
                       <button
                         type="button"
                         role="menuitem"
-                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] font-medium text-neutral-800 hover:bg-black/[0.05]"
+                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] font-medium text-[var(--text)] hover:bg-[var(--hover)]"
                         onClick={() => {
                           void onPaste()
                           setMoreOpen(false)
@@ -594,16 +594,16 @@ const CanvasElementToolbar = forwardRef<HTMLDivElement, CanvasElementToolbarProp
                           icon={FilePasteIcon}
                           size={18}
                           strokeWidth={1.75}
-                          className="shrink-0 text-neutral-600"
+                          className="shrink-0 text-[var(--text-muted)]"
                         />
                         Paste
                       </button>
-                      <div className="my-1 h-px bg-black/[0.06]" aria-hidden />
+                      <div className="my-1 h-px bg-[var(--border)]" aria-hidden />
                       {canAlignElements ? (
                         <div className="relative w-full shrink-0">
                           <button
                             type="button"
-                            className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-[13px] font-medium text-neutral-800 hover:bg-black/[0.05]"
+                            className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-[13px] font-medium text-[var(--text)] hover:bg-[var(--hover)]"
                             aria-expanded={alignElementsOpen}
                             onClick={() => {
                               setAlignElementsOpen(a => !a)
@@ -616,7 +616,7 @@ const CanvasElementToolbar = forwardRef<HTMLDivElement, CanvasElementToolbarProp
                                 icon={AlignSelectionIcon}
                                 size={18}
                                 strokeWidth={1.75}
-                                className="shrink-0 text-neutral-600"
+                                className="shrink-0 text-[var(--text-muted)]"
                               />
                               Align elements
                             </span>
@@ -646,7 +646,7 @@ const CanvasElementToolbar = forwardRef<HTMLDivElement, CanvasElementToolbarProp
                               <button
                                 type="button"
                                 role="menuitem"
-                                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] text-neutral-800 hover:bg-black/[0.05]"
+                                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] text-[var(--text)] hover:bg-[var(--hover)]"
                                 onClick={() => {
                                   onAlignElements('left')
                                   setAlignElementsOpen(false)
@@ -657,14 +657,14 @@ const CanvasElementToolbar = forwardRef<HTMLDivElement, CanvasElementToolbarProp
                                   icon={AlignLeftIcon}
                                   size={16}
                                   strokeWidth={1.75}
-                                  className="text-neutral-600"
+                                  className="text-[var(--text-muted)]"
                                 />
                                 Left
                               </button>
                               <button
                                 type="button"
                                 role="menuitem"
-                                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] text-neutral-800 hover:bg-black/[0.05]"
+                                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] text-[var(--text)] hover:bg-[var(--hover)]"
                                 onClick={() => {
                                   onAlignElements('centerH')
                                   setAlignElementsOpen(false)
@@ -675,14 +675,14 @@ const CanvasElementToolbar = forwardRef<HTMLDivElement, CanvasElementToolbarProp
                                   icon={AlignHorizontalCenterIcon}
                                   size={16}
                                   strokeWidth={1.75}
-                                  className="text-neutral-600"
+                                  className="text-[var(--text-muted)]"
                                 />
                                 Center
                               </button>
                               <button
                                 type="button"
                                 role="menuitem"
-                                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] text-neutral-800 hover:bg-black/[0.05]"
+                                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] text-[var(--text)] hover:bg-[var(--hover)]"
                                 onClick={() => {
                                   onAlignElements('right')
                                   setAlignElementsOpen(false)
@@ -693,15 +693,15 @@ const CanvasElementToolbar = forwardRef<HTMLDivElement, CanvasElementToolbarProp
                                   icon={AlignRightIcon}
                                   size={16}
                                   strokeWidth={1.75}
-                                  className="text-neutral-600"
+                                  className="text-[var(--text-muted)]"
                                 />
                                 Right
                               </button>
-                              <div className="my-1 h-px bg-black/[0.06]" aria-hidden />
+                              <div className="my-1 h-px bg-[var(--border)]" aria-hidden />
                               <button
                                 type="button"
                                 role="menuitem"
-                                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] text-neutral-800 hover:bg-black/[0.05]"
+                                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] text-[var(--text)] hover:bg-[var(--hover)]"
                                 onClick={() => {
                                   onAlignElements('top')
                                   setAlignElementsOpen(false)
@@ -712,14 +712,14 @@ const CanvasElementToolbar = forwardRef<HTMLDivElement, CanvasElementToolbarProp
                                   icon={AlignTopIcon}
                                   size={16}
                                   strokeWidth={1.75}
-                                  className="text-neutral-600"
+                                  className="text-[var(--text-muted)]"
                                 />
                                 Top
                               </button>
                               <button
                                 type="button"
                                 role="menuitem"
-                                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] text-neutral-800 hover:bg-black/[0.05]"
+                                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] text-[var(--text)] hover:bg-[var(--hover)]"
                                 onClick={() => {
                                   onAlignElements('centerV')
                                   setAlignElementsOpen(false)
@@ -730,14 +730,14 @@ const CanvasElementToolbar = forwardRef<HTMLDivElement, CanvasElementToolbarProp
                                   icon={AlignVerticalCenterIcon}
                                   size={16}
                                   strokeWidth={1.75}
-                                  className="text-neutral-600"
+                                  className="text-[var(--text-muted)]"
                                 />
                                 Middle
                               </button>
                               <button
                                 type="button"
                                 role="menuitem"
-                                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] text-neutral-800 hover:bg-black/[0.05]"
+                                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] text-[var(--text)] hover:bg-[var(--hover)]"
                                 onClick={() => {
                                   onAlignElements('bottom')
                                   setAlignElementsOpen(false)
@@ -748,7 +748,7 @@ const CanvasElementToolbar = forwardRef<HTMLDivElement, CanvasElementToolbarProp
                                   icon={AlignBottomIcon}
                                   size={16}
                                   strokeWidth={1.75}
-                                  className="text-neutral-600"
+                                  className="text-[var(--text-muted)]"
                                 />
                                 Bottom
                               </button>
@@ -760,7 +760,7 @@ const CanvasElementToolbar = forwardRef<HTMLDivElement, CanvasElementToolbarProp
                         <div className="relative w-full shrink-0">
                           <button
                             type="button"
-                            className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-[13px] font-medium text-neutral-800 hover:bg-black/[0.05]"
+                            className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-[13px] font-medium text-[var(--text)] hover:bg-[var(--hover)]"
                             aria-expanded={spacingOpen}
                             onClick={() => {
                               setSpacingOpen(open => !open)
@@ -773,7 +773,7 @@ const CanvasElementToolbar = forwardRef<HTMLDivElement, CanvasElementToolbarProp
                                 icon={DistributeHorizontalCenterIcon}
                                 size={18}
                                 strokeWidth={1.75}
-                                className="shrink-0 text-neutral-600"
+                                className="shrink-0 text-[var(--text-muted)]"
                               />
                               Spacing
                             </span>
@@ -803,7 +803,7 @@ const CanvasElementToolbar = forwardRef<HTMLDivElement, CanvasElementToolbarProp
                               <button
                                 type="button"
                                 disabled={!canDistributeGroupSpacing}
-                                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] text-neutral-800 hover:bg-black/[0.05] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
+                                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] text-[var(--text)] hover:bg-[var(--hover)] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
                                 onClick={() => {
                                   onDistributeGroupSpacing('horizontal')
                                 }}
@@ -812,14 +812,14 @@ const CanvasElementToolbar = forwardRef<HTMLDivElement, CanvasElementToolbarProp
                                   icon={DistributeHorizontalCenterIcon}
                                   size={16}
                                   strokeWidth={1.75}
-                                  className="text-neutral-600"
+                                  className="text-[var(--text-muted)]"
                                 />
                                 Distribute horizontally
                               </button>
                               <button
                                 type="button"
                                 disabled={!canDistributeGroupSpacing}
-                                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] text-neutral-800 hover:bg-black/[0.05] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
+                                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] text-[var(--text)] hover:bg-[var(--hover)] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
                                 onClick={() => {
                                   onDistributeGroupSpacing('vertical')
                                 }}
@@ -828,11 +828,11 @@ const CanvasElementToolbar = forwardRef<HTMLDivElement, CanvasElementToolbarProp
                                   icon={DistributeVerticalCenterIcon}
                                   size={16}
                                   strokeWidth={1.75}
-                                  className="text-neutral-600"
+                                  className="text-[var(--text-muted)]"
                                 />
                                 Distribute vertically
                               </button>
-                              <div className="my-1 h-px bg-black/[0.06]" aria-hidden />
+                              <div className="my-1 h-px bg-[var(--border)]" aria-hidden />
                               <SpacingGapControl
                                 axis="horizontal"
                                 icon={
@@ -864,7 +864,7 @@ const CanvasElementToolbar = forwardRef<HTMLDivElement, CanvasElementToolbarProp
                       <div className="relative w-full shrink-0">
                         <button
                           type="button"
-                          className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-[13px] font-medium text-neutral-800 hover:bg-black/[0.05]"
+                          className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-[13px] font-medium text-[var(--text)] hover:bg-[var(--hover)]"
                           aria-expanded={alignOpen}
                           onClick={() => {
                             setAlignOpen(a => !a)
@@ -899,7 +899,7 @@ const CanvasElementToolbar = forwardRef<HTMLDivElement, CanvasElementToolbarProp
                               type="button"
                               role="menuitem"
                               disabled={alignAlreadySatisfied.left}
-                              className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] text-neutral-800 hover:bg-black/[0.05] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
+                              className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] text-[var(--text)] hover:bg-[var(--hover)] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
                               onClick={() => {
                                 onAlign('left')
                                 setAlignOpen(false)
@@ -910,7 +910,7 @@ const CanvasElementToolbar = forwardRef<HTMLDivElement, CanvasElementToolbarProp
                                 icon={AlignLeftIcon}
                                 size={16}
                                 strokeWidth={1.75}
-                                className="text-neutral-600"
+                                className="text-[var(--text-muted)]"
                               />
                               Left
                             </button>
@@ -918,7 +918,7 @@ const CanvasElementToolbar = forwardRef<HTMLDivElement, CanvasElementToolbarProp
                               type="button"
                               role="menuitem"
                               disabled={alignAlreadySatisfied.centerH}
-                              className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] text-neutral-800 hover:bg-black/[0.05] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
+                              className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] text-[var(--text)] hover:bg-[var(--hover)] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
                               onClick={() => {
                                 onAlign('centerH')
                                 setAlignOpen(false)
@@ -929,7 +929,7 @@ const CanvasElementToolbar = forwardRef<HTMLDivElement, CanvasElementToolbarProp
                                 icon={AlignHorizontalCenterIcon}
                                 size={16}
                                 strokeWidth={1.75}
-                                className="text-neutral-600"
+                                className="text-[var(--text-muted)]"
                               />
                               Center horizontally
                             </button>
@@ -937,7 +937,7 @@ const CanvasElementToolbar = forwardRef<HTMLDivElement, CanvasElementToolbarProp
                               type="button"
                               role="menuitem"
                               disabled={alignAlreadySatisfied.right}
-                              className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] text-neutral-800 hover:bg-black/[0.05] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
+                              className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] text-[var(--text)] hover:bg-[var(--hover)] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
                               onClick={() => {
                                 onAlign('right')
                                 setAlignOpen(false)
@@ -948,7 +948,7 @@ const CanvasElementToolbar = forwardRef<HTMLDivElement, CanvasElementToolbarProp
                                 icon={AlignRightIcon}
                                 size={16}
                                 strokeWidth={1.75}
-                                className="text-neutral-600"
+                                className="text-[var(--text-muted)]"
                               />
                               Right
                             </button>
@@ -956,7 +956,7 @@ const CanvasElementToolbar = forwardRef<HTMLDivElement, CanvasElementToolbarProp
                               type="button"
                               role="menuitem"
                               disabled={alignAlreadySatisfied.top}
-                              className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] text-neutral-800 hover:bg-black/[0.05] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
+                              className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] text-[var(--text)] hover:bg-[var(--hover)] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
                               onClick={() => {
                                 onAlign('top')
                                 setAlignOpen(false)
@@ -967,7 +967,7 @@ const CanvasElementToolbar = forwardRef<HTMLDivElement, CanvasElementToolbarProp
                                 icon={AlignTopIcon}
                                 size={16}
                                 strokeWidth={1.75}
-                                className="text-neutral-600"
+                                className="text-[var(--text-muted)]"
                               />
                               Top
                             </button>
@@ -975,7 +975,7 @@ const CanvasElementToolbar = forwardRef<HTMLDivElement, CanvasElementToolbarProp
                               type="button"
                               role="menuitem"
                               disabled={alignAlreadySatisfied.centerV}
-                              className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] text-neutral-800 hover:bg-black/[0.05] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
+                              className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] text-[var(--text)] hover:bg-[var(--hover)] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
                               onClick={() => {
                                 onAlign('centerV')
                                 setAlignOpen(false)
@@ -986,7 +986,7 @@ const CanvasElementToolbar = forwardRef<HTMLDivElement, CanvasElementToolbarProp
                                 icon={AlignVerticalCenterIcon}
                                 size={16}
                                 strokeWidth={1.75}
-                                className="text-neutral-600"
+                                className="text-[var(--text-muted)]"
                               />
                               Center vertically
                             </button>
@@ -994,7 +994,7 @@ const CanvasElementToolbar = forwardRef<HTMLDivElement, CanvasElementToolbarProp
                               type="button"
                               role="menuitem"
                               disabled={alignAlreadySatisfied.bottom}
-                              className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] text-neutral-800 hover:bg-black/[0.05] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
+                              className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] text-[var(--text)] hover:bg-[var(--hover)] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
                               onClick={() => {
                                 onAlign('bottom')
                                 setAlignOpen(false)
@@ -1005,7 +1005,7 @@ const CanvasElementToolbar = forwardRef<HTMLDivElement, CanvasElementToolbarProp
                                 icon={AlignBottomIcon}
                                 size={16}
                                 strokeWidth={1.75}
-                                className="text-neutral-600"
+                                className="text-[var(--text-muted)]"
                               />
                               Bottom
                             </button>

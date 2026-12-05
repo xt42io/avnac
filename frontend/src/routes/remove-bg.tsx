@@ -466,6 +466,7 @@ function RemoveBgPage() {
 
   return (
     <main
+      data-theme="light"
       className={cx('min-h-[100dvh] bg-white text-[#424242]', dragActive && 'bg-[#f7faff]')}
       onDragEnter={onDragEnter}
       onDragLeave={onDragLeave}
@@ -524,7 +525,7 @@ function RemoveBgPage() {
 
 function RemoveBgUnavailablePage() {
   return (
-    <main className="min-h-[100dvh] bg-[#f7f7f5] text-[#424242]">
+    <main data-theme="light" className="min-h-[100dvh] bg-[#f7f7f5] text-[#424242]">
       <RemoveBgHeader onSponsorClick={() => {}} />
       <section className="mx-auto grid min-h-[100dvh] w-full max-w-[72rem] place-items-center px-6 py-24 sm:px-10">
         <div className="w-full max-w-[42rem] text-center">

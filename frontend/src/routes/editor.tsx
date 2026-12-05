@@ -105,8 +105,8 @@ function EditorMockPage() {
           : 'Magic'
 
   return (
-    <main className="flex h-[100dvh] min-h-0 flex-col overflow-hidden bg-[#efefed] text-neutral-900">
-      <header className="flex h-14 shrink-0 items-center gap-3 border-b border-black/[0.08] bg-white/92 px-3 backdrop-blur-xl sm:px-4">
+    <main className="flex h-[100dvh] min-h-0 flex-col overflow-hidden bg-[var(--surface-subtle)] text-[var(--text)]">
+      <header className="flex h-14 shrink-0 items-center gap-3 border-b border-[var(--border)] bg-[var(--surface-overlay)] px-3 backdrop-blur-xl sm:px-4">
         <LinkButton
           href="/"
           size="sm"
@@ -137,7 +137,7 @@ function EditorMockPage() {
       </header>
 
       <div className="flex min-h-0 flex-1">
-        <aside className="hidden w-[4.75rem] shrink-0 items-start justify-center border-r border-black/[0.06] bg-white/48 px-3 py-4 md:flex">
+        <aside className="hidden w-[4.75rem] shrink-0 items-start justify-center border-r border-[var(--border)] bg-[var(--surface)]/48 px-3 py-4 md:flex">
           <Surface variant="chrome" radius="xl" padding="xs" className="grid gap-1">
             {railItems.map(item => (
               <IconButton
@@ -153,7 +153,7 @@ function EditorMockPage() {
           </Surface>
         </aside>
 
-        <aside className="hidden w-80 shrink-0 border-r border-black/[0.06] bg-white/38 p-3 lg:block">
+        <aside className="hidden w-80 shrink-0 border-r border-[var(--border)] bg-[var(--surface)]/38 p-3 lg:block">
           <Panel
             title={activePanelTitle}
             description="Reusable panel shell"
@@ -194,7 +194,7 @@ function EditorMockPage() {
               variant="raised"
               radius="sm"
               padding="none"
-              className="relative h-[620px] w-[440px] overflow-hidden bg-[#fff8ef]"
+              className="relative h-[620px] w-[440px] overflow-hidden bg-[#fff8ef]!"
             >
               <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(10,10,10,0.035)_1px,transparent_1px),linear-gradient(rgba(10,10,10,0.035)_1px,transparent_1px)] bg-[size:44px_44px]" />
               <div className="absolute left-10 top-10 rounded-full bg-[#ff0e70] px-4 py-2 text-[12px] font-bold uppercase tracking-[0.12em] text-neutral-950">
@@ -249,7 +249,7 @@ function EditorMockPage() {
           </div>
         </section>
 
-        <aside className="hidden w-80 shrink-0 border-l border-black/[0.06] bg-white/52 p-3 xl:block">
+        <aside className="hidden w-80 shrink-0 border-l border-[var(--border)] bg-[var(--surface)]/52 p-3 xl:block">
           <Panel
             title="Inspector"
             description="Component-built controls"
@@ -287,7 +287,7 @@ function EditorMockPage() {
               />
               <RangeField label="Blur" min={0} max={32} value={blur} unit="px" onChange={setBlur} />
               <div className="grid gap-2">
-                <div className="text-[12px] font-semibold text-neutral-700">Fill</div>
+                <div className="text-[12px] font-semibold text-[var(--text-muted)]">Fill</div>
                 <div className="flex flex-wrap gap-2">
                   {colors.map(color => (
                     <ColorSwatch
@@ -375,7 +375,7 @@ function AssetsPanel({
           <button
             key={color}
             type="button"
-            className="aspect-square rounded-2xl border border-black/[0.08] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.5)]"
+            className="aspect-square rounded-2xl border border-[var(--border)] shadow-[inset_0_0_0_1px_var(--inset-glint)]"
             style={{ background: `linear-gradient(135deg, ${color}, #ffffff)` }}
             aria-label={`Asset ${index + 1}`}
           />
@@ -401,7 +401,7 @@ function AppsPanel() {
       <PopoverSurface width="w-full">
         <div className="grid gap-3 p-3">
           <Text className="text-sm">QR preview</Text>
-          <div className="grid aspect-square place-items-center rounded-xl border border-black/[0.08] bg-white">
+          <div className="grid aspect-square place-items-center rounded-xl border border-[var(--border)] bg-[var(--surface-raised)]">
             <HugeiconsIcon icon={QrCodeIcon} size={76} strokeWidth={1.2} />
           </div>
         </div>
@@ -413,10 +413,10 @@ function AppsPanel() {
 function MagicPanel() {
   return (
     <div className="grid gap-3 p-3">
-      <Surface variant="subtle" padding="sm" className="border-[#8B3DFF]/16 bg-[#8B3DFF]/6">
+      <Surface variant="subtle" padding="sm" className="border-[#8B3DFF]/16! bg-[#8B3DFF]/6!">
         <div className="flex items-center gap-2">
           <HugeiconsIcon icon={AiMagicIcon} size={18} className="text-[#6838ce]" />
-          <Text className="text-sm font-medium text-[#5630a8]">Magic is ready for a prompt.</Text>
+          <Text className="text-sm font-medium text-[#5630a8]!">Magic is ready for a prompt.</Text>
         </div>
       </Surface>
       <Field label="Prompt" htmlFor="mock-magic-prompt">
@@ -434,7 +434,7 @@ function MagicPanel() {
             key={prompt}
             type="button"
             className={cx(
-              'rounded-xl border border-black/[0.07] bg-white px-3 py-2 text-left text-[13px] text-neutral-700 transition-colors hover:bg-black/[0.03]',
+              'rounded-xl border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-2 text-left text-[13px] text-[var(--text-muted)] transition-colors hover:bg-[var(--hover)]',
             )}
           >
             {prompt}

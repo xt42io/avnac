@@ -125,7 +125,9 @@ export function EditorSelectionToolbar() {
                   className={[
                     'h-8 gap-1.5 rounded-lg px-2.5 text-[13px] font-medium',
                     elementToolbarLockedDisplay ? 'pointer-events-none opacity-40' : '',
-                    imageRemovalState !== 'idle' ? 'bg-black/[0.08] text-neutral-900' : '',
+                    imageRemovalState !== 'idle'
+                      ? 'bg-[var(--hover-strong)]! text-[var(--text)]!'
+                      : '',
                   ].join(' ')}
                   onClick={removeImageBackground}
                   aria-label="Remove background"
@@ -171,7 +173,7 @@ export function EditorSelectionToolbar() {
               aria-expanded={bgPopoverOpen}
               iconBefore={
                 <span
-                  className="size-4 rounded-full border border-black/10"
+                  className="size-4 rounded-full border border-[var(--border)]"
                   style={bgValueToSwatch(bg)}
                 />
               }

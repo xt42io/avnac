@@ -9,7 +9,7 @@ import {
 import { cx } from './utils'
 
 const fieldControlBase =
-  'w-full border border-black/[0.08] bg-white px-3 text-sm text-neutral-900 outline-none transition-[border-color,background-color,box-shadow] placeholder:text-neutral-400 focus:border-neutral-900/20 focus:bg-white focus:shadow-[0_0_0_3px_rgba(0,0,0,0.04)] disabled:cursor-not-allowed disabled:bg-black/[0.03] disabled:text-neutral-400'
+  'w-full border border-[var(--border)] bg-[var(--surface)] px-3 text-sm text-[var(--text)] outline-none transition-[border-color,background-color,box-shadow] placeholder:text-[var(--text-faint)] focus:border-[var(--border-strong)] focus:bg-[var(--surface)] focus:shadow-[0_0_0_3px_var(--hover)] disabled:cursor-not-allowed disabled:bg-[var(--hover)] disabled:text-[var(--text-faint)]'
 
 export function Field({
   label,
@@ -29,15 +29,15 @@ export function Field({
   return (
     <div className={cx('grid gap-1.5', className)}>
       {label ? (
-        <label htmlFor={htmlFor} className="text-[12px] font-semibold text-neutral-700">
+        <label htmlFor={htmlFor} className="text-[12px] font-semibold text-[var(--text-muted)]">
           {label}
         </label>
       ) : null}
       {children}
       {error ? (
-        <p className="m-0 text-[12px] leading-5 text-red-600">{error}</p>
+        <p className="m-0 text-[12px] leading-5 text-[var(--danger)]">{error}</p>
       ) : hint ? (
-        <p className="m-0 text-[12px] leading-5 text-neutral-500">{hint}</p>
+        <p className="m-0 text-[12px] leading-5 text-[var(--text-subtle)]">{hint}</p>
       ) : null}
     </div>
   )
@@ -90,21 +90,23 @@ export function CheckboxOption({
   return (
     <label
       className={cx(
-        'flex cursor-pointer items-start gap-3 rounded-xl border border-black/[0.08] bg-white px-3 py-2.5 transition-colors hover:bg-black/[0.025]',
+        'flex cursor-pointer items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 transition-colors hover:bg-[var(--hover)]',
         props.disabled && 'cursor-not-allowed opacity-50',
         className,
       )}
     >
       <input
         type="checkbox"
-        className="mt-0.5 size-4 shrink-0 rounded border-black/20"
+        className="mt-0.5 size-4 shrink-0 rounded border-[var(--border-strong)]"
         style={{ accentColor: 'var(--accent)' }}
         {...props}
       />
       <span className="min-w-0">
-        <span className="block text-sm font-medium text-neutral-900">{label}</span>
+        <span className="block text-sm font-medium text-[var(--text)]">{label}</span>
         {description ? (
-          <span className="mt-0.5 block text-[12px] leading-5 text-neutral-500">{description}</span>
+          <span className="mt-0.5 block text-[12px] leading-5 text-[var(--text-subtle)]">
+            {description}
+          </span>
         ) : null}
       </span>
     </label>
@@ -134,25 +136,29 @@ export function Switch({
       disabled={disabled}
       onClick={() => onCheckedChange?.(!checked)}
       className={cx(
-        'flex w-full items-center justify-between gap-4 rounded-xl border border-black/[0.08] bg-white px-3 py-2.5 text-left outline-none transition-[background-color,border-color,box-shadow] hover:bg-black/[0.025] focus-visible:ring-2 focus-visible:ring-[var(--accent)]/45 disabled:cursor-not-allowed disabled:opacity-50',
+        'flex w-full items-center justify-between gap-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-left outline-none transition-[background-color,border-color,box-shadow] hover:bg-[var(--hover)] focus-visible:ring-2 focus-visible:ring-[var(--accent)]/45 disabled:cursor-not-allowed disabled:opacity-50',
         className,
       )}
     >
       <span className="min-w-0">
-        {label ? <span className="block text-sm font-medium text-neutral-900">{label}</span> : null}
+        {label ? (
+          <span className="block text-sm font-medium text-[var(--text)]">{label}</span>
+        ) : null}
         {description ? (
-          <span className="mt-0.5 block text-[12px] leading-5 text-neutral-500">{description}</span>
+          <span className="mt-0.5 block text-[12px] leading-5 text-[var(--text-subtle)]">
+            {description}
+          </span>
         ) : null}
       </span>
       <span
         className={cx(
           'relative h-6 w-10 shrink-0 rounded-full transition-colors',
-          checked ? 'bg-neutral-950' : 'bg-neutral-200',
+          checked ? 'bg-[var(--surface-inverse)]' : 'bg-[var(--hover-strong)]',
         )}
       >
         <span
           className={cx(
-            'absolute top-1 size-4 rounded-full bg-white shadow-sm transition-transform',
+            'absolute top-1 size-4 rounded-full bg-[var(--surface)] shadow-sm transition-transform',
             checked ? 'translate-x-[1.25rem]' : 'translate-x-1',
           )}
         />
@@ -184,15 +190,15 @@ export function RangeField({
     <div className={cx('grid gap-2', className)}>
       {label ? (
         <div className="flex items-center justify-between gap-3 text-[12px]">
-          <span className="font-semibold text-neutral-700">{label}</span>
-          <span className="tabular-nums text-neutral-500">
+          <span className="font-semibold text-[var(--text-muted)]">{label}</span>
+          <span className="tabular-nums text-[var(--text-subtle)]">
             {value}
             {unit}
           </span>
         </div>
       ) : null}
       <div className="relative flex h-8 items-center">
-        <div className="pointer-events-none absolute left-2 right-2 top-1/2 h-px -translate-y-1/2 bg-neutral-300" />
+        <div className="pointer-events-none absolute left-2 right-2 top-1/2 h-px -translate-y-1/2 bg-[var(--border-strong)]" />
         <input
           type="range"
           min={min}
@@ -234,7 +240,7 @@ export function ColorSwatch({
       aria-label={label}
       title={label}
       className={cx(
-        'inline-flex shrink-0 items-center justify-center rounded-full border border-black/[0.1] bg-white p-1 outline-none transition-[box-shadow,transform] hover:scale-105 focus-visible:ring-2 focus-visible:ring-[var(--accent)]/45',
+        'inline-flex shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] p-1 outline-none transition-[box-shadow,transform] hover:scale-105 focus-visible:ring-2 focus-visible:ring-[var(--accent)]/45',
         selected && 'shadow-[0_0_0_2px_var(--accent)]',
         className,
       )}

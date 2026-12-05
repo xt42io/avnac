@@ -232,7 +232,9 @@ export default function BackgroundPopover({ value, onChange }: Props) {
 
   const tabBtnCls = (active: boolean) =>
     `flex-1 rounded-lg px-3 py-1.5 text-[12px] font-semibold transition-colors ${
-      active ? 'bg-neutral-900 text-white shadow-sm' : 'text-neutral-500 hover:text-neutral-700'
+      active
+        ? 'bg-[var(--surface-inverse)] text-[var(--text-inverse)] shadow-sm'
+        : 'text-[var(--text-subtle)] hover:text-[var(--text-muted)]'
     }`
 
   return (
@@ -243,7 +245,7 @@ export default function BackgroundPopover({ value, onChange }: Props) {
         '!overflow-visible',
       ].join(' ')}
     >
-      <div className="mb-3 flex gap-1 rounded-lg bg-neutral-100 p-0.5">
+      <div className="mb-3 flex gap-1 rounded-lg bg-[var(--hover)] p-0.5">
         <button
           type="button"
           className={tabBtnCls(tab === 'solid')}
@@ -269,8 +271,8 @@ export default function BackgroundPopover({ value, onChange }: Props) {
                 type="button"
                 className={`h-12 w-12 shrink-0 rounded-full border transition-shadow ${
                   value.type === 'solid' && solidPaintColorsEquivalent(value.color, hex)
-                    ? 'border-neutral-900 ring-2 ring-neutral-900/20'
-                    : 'border-black/10 hover:border-black/25'
+                    ? 'border-[var(--text)] ring-2 ring-[var(--text)]/20'
+                    : 'border-[var(--border)] hover:border-[var(--border-strong)]'
                 }`}
                 style={
                   hex === 'transparent' || isTransparentCssColor(hex)
@@ -284,10 +286,10 @@ export default function BackgroundPopover({ value, onChange }: Props) {
             ))}
           </div>
 
-          <div className="flex items-center gap-2.5 rounded-lg border border-black/10 px-2.5 py-2">
+          <div className="flex items-center gap-2.5 rounded-lg border border-[var(--border)] px-2.5 py-2">
             <button
               type="button"
-              className="h-8 w-8 shrink-0 rounded-full border border-black/15 shadow-inner outline-none ring-offset-2 transition hover:ring-2 hover:ring-neutral-900/10 focus-visible:ring-2 focus-visible:ring-neutral-900/20"
+              className="h-8 w-8 shrink-0 rounded-full border border-[var(--border-strong)] shadow-inner outline-none ring-offset-2 ring-offset-[var(--surface-raised)] transition hover:ring-2 hover:ring-[var(--text)]/10 focus-visible:ring-2 focus-visible:ring-[var(--text)]/20"
               style={
                 isTransparentCssColor(customColor)
                   ? TRANSPARENT_SWATCH_STYLE
@@ -314,7 +316,7 @@ export default function BackgroundPopover({ value, onChange }: Props) {
                 setCustomColor(v)
                 if (HEX6.test(v)) applySolid(v)
               }}
-              className="min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-1 py-0.5 font-mono text-[13px] font-medium text-neutral-800 outline-none transition focus:border-black/10"
+              className="min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-1 py-0.5 font-mono text-[13px] font-medium text-[var(--text)] outline-none transition focus:border-[var(--border)]"
               spellCheck={false}
               aria-label="Hex color"
             />
@@ -338,8 +340,8 @@ export default function BackgroundPopover({ value, onChange }: Props) {
                   type="button"
                   className={`h-12 w-12 shrink-0 rounded-full border transition-shadow ${
                     isActive
-                      ? 'border-neutral-900 ring-2 ring-neutral-900/20'
-                      : 'border-black/10 hover:border-black/25'
+                      ? 'border-[var(--text)] ring-2 ring-[var(--text)]/20'
+                      : 'border-[var(--border)] hover:border-[var(--border-strong)]'
                   }`}
                   style={{ backgroundImage: css }}
                   onClick={() => applyGradient(g.stops, g.angle)}
@@ -349,21 +351,21 @@ export default function BackgroundPopover({ value, onChange }: Props) {
             })}
           </div>
 
-          <div className="rounded-lg border border-black/10 p-3">
-            <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-wide text-neutral-400">
+          <div className="rounded-lg border border-[var(--border)] p-3">
+            <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--text-faint)]">
               Custom
             </p>
             <div className="grid gap-3">
               <div className="flex items-center gap-2.5">
                 <label
                   htmlFor="bg-grad-start"
-                  className="w-[3.25rem] shrink-0 text-[12px] font-medium text-neutral-600"
+                  className="w-[3.25rem] shrink-0 text-[12px] font-medium text-[var(--text-muted)]"
                 >
                   Start
                 </label>
                 <button
                   type="button"
-                  className="h-8 w-8 shrink-0 rounded-full border border-black/12 shadow-inner outline-none ring-offset-2 transition hover:ring-2 hover:ring-neutral-900/15 focus-visible:ring-2 focus-visible:ring-neutral-900/25"
+                  className="h-8 w-8 shrink-0 rounded-full border border-[var(--border-strong)] shadow-inner outline-none ring-offset-2 ring-offset-[var(--surface-raised)] transition hover:ring-2 hover:ring-[var(--text)]/15 focus-visible:ring-2 focus-visible:ring-[var(--text)]/25"
                   style={{ backgroundColor: HEX6.test(gradStop1) ? gradStop1 : '#667eea' }}
                   onClick={() => gradColor1Ref.current?.click()}
                   aria-label="Pick start color"
@@ -402,7 +404,7 @@ export default function BackgroundPopover({ value, onChange }: Props) {
                       applyCustomGradient(fallback, gradStop2, gradAngle)
                     }
                   }}
-                  className="min-w-0 flex-1 rounded-md border border-black/10 bg-neutral-50/80 px-2 py-1.5 font-mono text-[12px] text-neutral-900 outline-none transition placeholder:text-neutral-400 focus:border-black/20"
+                  className="min-w-0 flex-1 rounded-md border border-[var(--border)] bg-[var(--surface-subtle)]/80 px-2 py-1.5 font-mono text-[12px] text-[var(--text)] outline-none transition placeholder:text-[var(--text-faint)] focus:border-[var(--border-strong)]"
                   spellCheck={false}
                   autoComplete="off"
                   placeholder="#000000"
@@ -411,13 +413,13 @@ export default function BackgroundPopover({ value, onChange }: Props) {
               <div className="flex items-center gap-2.5">
                 <label
                   htmlFor="bg-grad-end"
-                  className="w-[3.25rem] shrink-0 text-[12px] font-medium text-neutral-600"
+                  className="w-[3.25rem] shrink-0 text-[12px] font-medium text-[var(--text-muted)]"
                 >
                   End
                 </label>
                 <button
                   type="button"
-                  className="h-8 w-8 shrink-0 rounded-full border border-black/12 shadow-inner outline-none ring-offset-2 transition hover:ring-2 hover:ring-neutral-900/15 focus-visible:ring-2 focus-visible:ring-neutral-900/25"
+                  className="h-8 w-8 shrink-0 rounded-full border border-[var(--border-strong)] shadow-inner outline-none ring-offset-2 ring-offset-[var(--surface-raised)] transition hover:ring-2 hover:ring-[var(--text)]/15 focus-visible:ring-2 focus-visible:ring-[var(--text)]/25"
                   style={{ backgroundColor: HEX6.test(gradStop2) ? gradStop2 : '#764ba2' }}
                   onClick={() => gradColor2Ref.current?.click()}
                   aria-label="Pick end color"
@@ -456,14 +458,17 @@ export default function BackgroundPopover({ value, onChange }: Props) {
                       applyCustomGradient(gradStop1, fallback, gradAngle)
                     }
                   }}
-                  className="min-w-0 flex-1 rounded-md border border-black/10 bg-neutral-50/80 px-2 py-1.5 font-mono text-[12px] text-neutral-900 outline-none transition placeholder:text-neutral-400 focus:border-black/20"
+                  className="min-w-0 flex-1 rounded-md border border-[var(--border)] bg-[var(--surface-subtle)]/80 px-2 py-1.5 font-mono text-[12px] text-[var(--text)] outline-none transition placeholder:text-[var(--text-faint)] focus:border-[var(--border-strong)]"
                   spellCheck={false}
                   autoComplete="off"
                   placeholder="#000000"
                 />
               </div>
               <div className="grid grid-cols-[3.25rem_minmax(0,1fr)_4.5rem] items-center gap-2">
-                <label htmlFor="bg-grad-angle" className="text-[12px] font-medium text-neutral-600">
+                <label
+                  htmlFor="bg-grad-angle"
+                  className="text-[12px] font-medium text-[var(--text-muted)]"
+                >
                   Angle
                 </label>
                 <EditorRangeSlider
@@ -503,10 +508,10 @@ export default function BackgroundPopover({ value, onChange }: Props) {
                       setAngleDraft(String(a))
                       applyCustomGradient(gradStop1, gradStop2, a)
                     }}
-                    className="box-border w-full min-w-0 rounded-md border border-black/10 bg-neutral-50/80 py-1.5 pl-2 pr-6 text-right font-mono text-[12px] tabular-nums text-neutral-900 outline-none focus:border-black/20"
+                    className="box-border w-full min-w-0 rounded-md border border-[var(--border)] bg-[var(--surface-subtle)]/80 py-1.5 pl-2 pr-6 text-right font-mono text-[12px] tabular-nums text-[var(--text)] outline-none focus:border-[var(--border-strong)]"
                     aria-label="Angle in degrees"
                   />
-                  <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-medium text-neutral-400">
+                  <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-medium text-[var(--text-faint)]">
                     °
                   </span>
                 </div>

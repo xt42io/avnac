@@ -163,7 +163,7 @@ export default function NewCanvasDialog({ open, onClose }: NewCanvasDialogProps)
     <section
       key={group.category}
       aria-label={group.label}
-      className="rounded-[1.4rem] border border-black/[0.08] bg-black/[0.02] p-4"
+      className="rounded-[1.4rem] border border-[var(--border)] bg-[var(--hover)] p-4"
     >
       <div className="mb-3 flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
@@ -185,7 +185,7 @@ export default function NewCanvasDialog({ open, onClose }: NewCanvasDialogProps)
           <li key={preset.id}>
             <button
               type="button"
-              className="group flex w-full items-center gap-3 rounded-[1rem] border border-transparent bg-[var(--surface)] px-3 py-3 text-left transition-colors hover:border-black/[0.08] hover:bg-black/[0.03]"
+              className="group flex w-full items-center gap-3 rounded-[1rem] border border-transparent bg-[var(--surface)] px-3 py-3 text-left transition-colors hover:border-[var(--border)] hover:bg-[var(--hover)]"
               onClick={() => goCreate(preset.width, preset.height, preset.label)}
             >
               <div
@@ -227,14 +227,14 @@ export default function NewCanvasDialog({ open, onClose }: NewCanvasDialogProps)
         if (e.target === e.currentTarget) onClose()
       }}
     >
-      <div className="absolute inset-0 bg-black/35 backdrop-blur-[2px]" aria-hidden />
+      <div className="absolute inset-0 bg-[var(--backdrop)] backdrop-blur-[2px]" aria-hidden />
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         className={[
-          'relative z-[1] w-full overflow-hidden rounded-[2rem] border border-[var(--line)] bg-[var(--surface)]/95 p-6 backdrop-blur-md sm:p-8',
+          'relative z-[1] w-full overflow-hidden rounded-[2rem] border border-[var(--line)] bg-[var(--surface-raised)]/95 p-6 backdrop-blur-md sm:p-8',
           editorUnsupported ? 'max-w-lg' : mode === 'presets' ? 'max-w-4xl' : 'max-w-xl',
         ].join(' ')}
         onMouseDown={e => e.stopPropagation()}
@@ -265,7 +265,7 @@ export default function NewCanvasDialog({ open, onClose }: NewCanvasDialogProps)
           </div>
         ) : (
           <>
-            <div className="mt-6 flex gap-2 rounded-full border border-black/[0.08] bg-black/[0.03] p-1">
+            <div className="mt-6 flex gap-2 rounded-full border border-[var(--border)] bg-[var(--hover)] p-1">
               <button
                 type="button"
                 className={[
@@ -298,7 +298,7 @@ export default function NewCanvasDialog({ open, onClose }: NewCanvasDialogProps)
                   <p className="m-0 text-sm text-[var(--text-muted)]">
                     Pick a format to start with.
                   </p>
-                  <div className="inline-flex rounded-full border border-black/[0.08] bg-black/[0.03] px-3 py-1 text-[12px] font-medium text-[var(--text-muted)]">
+                  <div className="inline-flex rounded-full border border-[var(--border)] bg-[var(--hover)] px-3 py-1 text-[12px] font-medium text-[var(--text-muted)]">
                     {ARTBOARD_PRESETS.length} curated presets
                   </div>
                 </div>
@@ -315,13 +315,13 @@ export default function NewCanvasDialog({ open, onClose }: NewCanvasDialogProps)
               </div>
             ) : (
               <div className="mt-6 space-y-4">
-                <div className="rounded-[1.4rem] border border-black/[0.08] bg-black/[0.02] p-4">
+                <div className="rounded-[1.4rem] border border-[var(--border)] bg-[var(--hover)] p-4">
                   <p className="m-0 text-sm font-medium text-[var(--text)]">Set exact dimensions</p>
                   <p className="mt-1 text-[13px] leading-relaxed text-[var(--text-muted)]">
                     Use a custom artboard when you already know the width and height you need.
                   </p>
                 </div>
-                <div className="grid grid-cols-2 gap-3 rounded-[1.4rem] border border-black/[0.08] bg-black/[0.02] p-4">
+                <div className="grid grid-cols-2 gap-3 rounded-[1.4rem] border border-[var(--border)] bg-[var(--hover)] p-4">
                   <div>
                     <label
                       htmlFor="avnac-new-canvas-w"
@@ -335,7 +335,7 @@ export default function NewCanvasDialog({ open, onClose }: NewCanvasDialogProps)
                       inputMode="numeric"
                       value={customW}
                       onChange={e => setCustomW(e.target.value)}
-                      className="w-full rounded-xl border border-black/[0.12] bg-[var(--surface)] px-3 py-2.5 text-[15px] text-[var(--text)] outline-none transition-colors focus:border-black/[0.22]"
+                      className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2.5 text-[15px] text-[var(--text)] outline-none transition-colors focus:border-[var(--text-subtle)]"
                       autoComplete="off"
                     />
                   </div>
@@ -352,15 +352,17 @@ export default function NewCanvasDialog({ open, onClose }: NewCanvasDialogProps)
                       inputMode="numeric"
                       value={customH}
                       onChange={e => setCustomH(e.target.value)}
-                      className="w-full rounded-xl border border-black/[0.12] bg-[var(--surface)] px-3 py-2.5 text-[15px] text-[var(--text)] outline-none transition-colors focus:border-black/[0.22]"
+                      className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2.5 text-[15px] text-[var(--text)] outline-none transition-colors focus:border-[var(--text-subtle)]"
                       autoComplete="off"
                     />
                   </div>
                 </div>
-                {customError ? <p className="m-0 text-sm text-red-600">{customError}</p> : null}
+                {customError ? (
+                  <p className="m-0 text-sm text-[var(--danger)]">{customError}</p>
+                ) : null}
                 <button
                   type="button"
-                  className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-[var(--text)] px-6 py-3 text-[15px] font-medium text-white transition-colors hover:bg-[#262626]"
+                  className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-[var(--surface-inverse)] px-6 py-3 text-[15px] font-medium text-[var(--text-inverse)] transition-colors hover:bg-[var(--surface-inverse-hover)]"
                   onClick={() => submitCustom()}
                 >
                   Create canvas
@@ -370,10 +372,10 @@ export default function NewCanvasDialog({ open, onClose }: NewCanvasDialogProps)
           </>
         )}
 
-        <div className="mt-6 flex justify-end border-t border-black/[0.06] pt-5">
+        <div className="mt-6 flex justify-end border-t border-[var(--border)] pt-5">
           <button
             type="button"
-            className="min-h-10 rounded-full bg-black/[0.05] px-5 text-[15px] font-medium text-[var(--text)] transition-colors hover:bg-black/[0.08]"
+            className="min-h-10 rounded-full bg-[var(--hover)] px-5 text-[15px] font-medium text-[var(--text)] transition-colors hover:bg-[var(--hover-strong)]"
             onClick={onClose}
           >
             {editorUnsupported ? 'Close' : 'Cancel'}

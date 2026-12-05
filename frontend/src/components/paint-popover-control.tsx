@@ -51,7 +51,7 @@ export default function PaintPopoverControl({
         className={
           compact
             ? floatingToolbarIconButton(open)
-            : 'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-neutral-600 outline-none transition-colors hover:bg-black/[0.06]'
+            : 'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] outline-none transition-colors hover:bg-[var(--hover)]'
         }
         aria-label={ariaLabel}
         title={title}
@@ -60,7 +60,7 @@ export default function PaintPopoverControl({
         onClick={() => setOpen(o => !o)}
       >
         <span
-          className="h-5 w-5 rounded-md border border-black/15 shadow-inner"
+          className="h-5 w-5 rounded-md border border-[var(--border-strong)] shadow-inner"
           style={bgValueToSwatch(value)}
         />
       </button>

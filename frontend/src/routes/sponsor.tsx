@@ -251,7 +251,10 @@ function SponsorPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f4f1ea] px-5 py-6 text-slate-950 sm:px-8 lg:px-12">
+    <main
+      data-theme="light"
+      className="min-h-screen bg-[#f4f1ea] px-5 py-6 text-slate-950 sm:px-8 lg:px-12"
+    >
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
         <header className="flex items-center justify-between gap-4 px-1 py-3 sm:px-2">
           <Link

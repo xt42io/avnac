@@ -49,7 +49,7 @@ export default function BlurToolbarControl({ blurPct, onChange }: Props) {
         onClick={() => setOpen(o => !o)}
       >
         <HugeiconsIcon icon={BlurIcon} size={18} strokeWidth={1.75} />
-        <span className="min-w-[2.25rem] text-left text-xs font-medium tabular-nums text-neutral-700">
+        <span className="min-w-[2.25rem] text-left text-xs font-medium tabular-nums text-[var(--text-muted)]">
           {rounded}%
         </span>
       </button>
@@ -66,8 +66,8 @@ export default function BlurToolbarControl({ blurPct, onChange }: Props) {
           }}
         >
           <div className="mb-2 flex items-center justify-between gap-3">
-            <span className="text-[13px] font-medium text-neutral-800">Blur</span>
-            <span className="text-[13px] tabular-nums text-neutral-600">{rounded}%</span>
+            <span className="text-[13px] font-medium text-[var(--text)]">Blur</span>
+            <span className="text-[13px] tabular-nums text-[var(--text-muted)]">{rounded}%</span>
           </div>
           <EditorRangeSlider
             min={0}

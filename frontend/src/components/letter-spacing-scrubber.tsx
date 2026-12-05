@@ -76,8 +76,8 @@ export default function LetterSpacingToolbarPopover({
           <div className="space-y-3">
             <div>
               <div className="mb-2 flex items-center justify-between gap-3">
-                <span className="text-[13px] font-medium text-neutral-800">Letter spacing</span>
-                <span className="text-[13px] tabular-nums text-neutral-600">{value}px</span>
+                <span className="text-[13px] font-medium text-[var(--text)]">Letter spacing</span>
+                <span className="text-[13px] tabular-nums text-[var(--text-muted)]">{value}px</span>
               </div>
               <EditorRangeSlider
                 min={min}
@@ -94,8 +94,10 @@ export default function LetterSpacingToolbarPopover({
 
             <div className="pt-1">
               <div className="mb-2 flex items-center justify-between gap-3">
-                <span className="text-[13px] font-medium text-neutral-800">Line spacing</span>
-                <span className="text-[13px] tabular-nums text-neutral-600">{lineHeightLabel}</span>
+                <span className="text-[13px] font-medium text-[var(--text)]">Line spacing</span>
+                <span className="text-[13px] tabular-nums text-[var(--text-muted)]">
+                  {lineHeightLabel}
+                </span>
               </div>
               <EditorRangeSlider
                 min={0.6}

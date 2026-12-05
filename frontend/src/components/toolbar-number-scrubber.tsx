@@ -104,7 +104,7 @@ export default function ToolbarNumberScrubber({
             setEditing(false)
           }
         }}
-        className="h-8 w-16 rounded-lg border border-black/20 bg-white px-1.5 text-center text-xs tabular-nums text-neutral-900 outline-none focus:ring-2 focus:ring-black/15"
+        className="h-8 w-16 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-raised)] px-1.5 text-center text-xs tabular-nums text-[var(--text)] outline-none focus:ring-2 focus:ring-[var(--border-strong)]"
         aria-label={editTitle ?? ariaLabel}
       />
     )
@@ -119,7 +119,7 @@ export default function ToolbarNumberScrubber({
       aria-label={ariaLabel}
       title={title}
       className={[
-        'flex h-8 cursor-ew-resize select-none items-center justify-center rounded-lg border border-black/10 bg-white px-2 text-xs tabular-nums text-neutral-900 touch-none hover:border-black/18',
+        'flex h-8 cursor-ew-resize select-none items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-raised)] px-2 text-xs tabular-nums text-[var(--text)] touch-none hover:border-[var(--border-strong)]',
         icon ? 'min-w-[4.5rem] gap-1.5' : 'min-w-[2.75rem]',
       ].join(' ')}
       onPointerDown={onPointerDown}
@@ -132,7 +132,7 @@ export default function ToolbarNumberScrubber({
         setEditing(true)
       }}
     >
-      {icon ? <span className="text-neutral-600">{icon}</span> : null}
+      {icon ? <span className="text-[var(--text-muted)]">{icon}</span> : null}
       <span>{display}</span>
     </div>
   )

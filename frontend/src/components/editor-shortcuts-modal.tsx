@@ -46,7 +46,7 @@ export default function EditorShortcutsModal({ open, onClose }: Props) {
 
   return (
     <div
-      className="pointer-events-auto fixed inset-0 z-[20000] flex items-center justify-center bg-black/35 p-4 backdrop-blur-[2px]"
+      className="pointer-events-auto fixed inset-0 z-[20000] flex items-center justify-center bg-[var(--backdrop)] p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-label="Keyboard shortcuts"
@@ -56,13 +56,13 @@ export default function EditorShortcutsModal({ open, onClose }: Props) {
     >
       <div
         data-avnac-chrome
-        className="max-h-[90vh] w-full max-w-md overflow-hidden rounded-2xl border border-black/[0.08] bg-white shadow-2xl"
+        className="max-h-[90vh] w-full max-w-md overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface-raised)] shadow-2xl"
       >
-        <div className="flex items-center justify-between border-b border-black/[0.06] px-4 py-3">
-          <h2 className="m-0 text-base font-semibold text-neutral-900">Shortcuts</h2>
+        <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3">
+          <h2 className="m-0 text-base font-semibold text-[var(--text)]">Shortcuts</h2>
           <button
             type="button"
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-neutral-600 hover:bg-black/[0.06]"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--hover)]"
             onClick={onClose}
             aria-label="Close"
           >
@@ -73,11 +73,11 @@ export default function EditorShortcutsModal({ open, onClose }: Props) {
           <table className="w-full border-collapse text-sm">
             <tbody>
               {ROWS.map(row => (
-                <tr key={row.action} className="border-b border-black/[0.04]">
-                  <td className="py-2 pr-3 font-medium tabular-nums text-neutral-800">
+                <tr key={row.action} className="border-b border-[var(--border)]">
+                  <td className="py-2 pr-3 font-medium tabular-nums text-[var(--text)]">
                     {row.keys}
                   </td>
-                  <td className="py-2 text-neutral-600">{row.action}</td>
+                  <td className="py-2 text-[var(--text-muted)]">{row.action}</td>
                 </tr>
               ))}
             </tbody>

@@ -22,7 +22,7 @@ export function SegmentedControl({
   return (
     <div
       className={cx(
-        'inline-flex rounded-xl border border-black/[0.08] bg-black/[0.035] p-0.5',
+        'inline-flex rounded-xl border border-[var(--border)] bg-[var(--hover)] p-0.5',
         className,
       )}
     >
@@ -34,8 +34,10 @@ export function SegmentedControl({
           aria-pressed={value === item.id}
           onClick={() => onValueChange?.(item.id)}
           className={cx(
-            'inline-flex h-8 min-w-0 items-center justify-center gap-1.5 rounded-lg px-3 text-[13px] font-medium text-neutral-600 outline-none transition-[background-color,color,box-shadow] hover:text-neutral-950 focus-visible:ring-2 focus-visible:ring-[var(--accent)]/45 disabled:cursor-not-allowed disabled:opacity-45',
-            value === item.id && 'bg-white text-neutral-950 shadow-[0_1px_2px_rgba(0,0,0,0.06)]',
+            'inline-flex h-8 min-w-0 items-center justify-center gap-1.5 rounded-lg px-3 text-[13px] font-medium outline-none transition-[background-color,color,box-shadow] hover:text-[var(--text)] focus-visible:ring-2 focus-visible:ring-[var(--accent)]/45 disabled:cursor-not-allowed disabled:opacity-45',
+            value === item.id
+              ? 'bg-[var(--surface-raised)] text-[var(--text)] shadow-[0_1px_2px_rgba(0,0,0,0.06)]'
+              : 'text-[var(--text-muted)]',
           )}
         >
           {item.icon ? <HugeiconsIcon icon={item.icon} size={15} strokeWidth={1.8} /> : null}
@@ -58,7 +60,7 @@ export function Tabs({
   className?: string
 }) {
   return (
-    <div className={cx('flex border-b border-black/[0.08]', className)} role="tablist">
+    <div className={cx('flex border-b border-[var(--border)]', className)} role="tablist">
       {items.map(item => (
         <button
           key={item.id}
@@ -68,8 +70,8 @@ export function Tabs({
           aria-selected={value === item.id}
           onClick={() => onValueChange?.(item.id)}
           className={cx(
-            'relative flex h-10 min-w-0 items-center gap-2 px-3 text-[13px] font-medium text-neutral-500 outline-none transition-colors hover:text-neutral-950 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)]/45 disabled:cursor-not-allowed disabled:opacity-45',
-            value === item.id && 'text-neutral-950',
+            'relative flex h-10 min-w-0 items-center gap-2 px-3 text-[13px] font-medium outline-none transition-colors hover:text-[var(--text)] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)]/45 disabled:cursor-not-allowed disabled:opacity-45',
+            value === item.id ? 'text-[var(--text)]' : 'text-[var(--text-subtle)]',
           )}
         >
           {item.icon ? <HugeiconsIcon icon={item.icon} size={16} strokeWidth={1.75} /> : null}
@@ -77,7 +79,7 @@ export function Tabs({
           {value === item.id ? (
             <span
               aria-hidden
-              className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-neutral-950"
+              className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-[var(--surface-inverse)]"
             />
           ) : null}
         </button>

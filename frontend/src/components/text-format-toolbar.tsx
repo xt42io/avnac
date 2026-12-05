@@ -158,7 +158,7 @@ export default function TextFormatToolbar({
       <div ref={fontTriggerWrapRef} className="relative flex shrink-0 items-center py-1 pl-2">
         <button
           type="button"
-          className="flex h-8 max-w-[9.5rem] items-center gap-1 truncate rounded-lg px-2 text-left text-xs font-medium text-neutral-800 outline-none hover:bg-black/[0.06] sm:max-w-[11rem]"
+          className="flex h-8 max-w-[9.5rem] items-center gap-1 truncate rounded-lg px-2 text-left text-xs font-medium text-[var(--text)] outline-none hover:bg-[var(--hover-strong)] sm:max-w-[11rem]"
           onClick={() => setFontOpen(o => !o)}
           aria-expanded={fontOpen}
           aria-haspopup="listbox"
@@ -174,13 +174,13 @@ export default function TextFormatToolbar({
               fontMenuOpenUpward ? 'bottom-full mb-1' : 'top-full mt-1',
             ].join(' ')}
           >
-            <div className="border-b border-black/[0.06] p-2">
+            <div className="border-b border-[var(--border)] p-2">
               <input
                 type="search"
                 value={fontQuery}
                 onChange={e => setFontQuery(e.target.value)}
                 placeholder="Search fonts…"
-                className="w-full rounded-lg border border-black/10 bg-neutral-50 px-2.5 py-1.5 text-sm text-neutral-900 outline-none ring-0 placeholder:text-neutral-400 focus:border-black/20"
+                className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-2.5 py-1.5 text-sm text-[var(--text)] outline-none ring-0 placeholder:text-[var(--text-faint)] focus:border-[var(--border-strong)]"
                 autoFocus
               />
             </div>
@@ -196,7 +196,7 @@ export default function TextFormatToolbar({
                     type="button"
                     role="option"
                     aria-selected={name === values.fontFamily}
-                    className="flex w-full items-center px-3 py-1.5 text-left text-sm text-neutral-900 hover:bg-black/[0.05]"
+                    className="flex w-full items-center px-3 py-1.5 text-left text-sm text-[var(--text)] hover:bg-[var(--hover)]"
                     style={{ fontFamily: `"${name}", sans-serif` }}
                     onMouseEnter={() => loadGoogleFontFamily(name)}
                     onClick={() => {
@@ -212,7 +212,7 @@ export default function TextFormatToolbar({
               ))}
             </ul>
             {filteredFonts.length === 0 ? (
-              <p className="px-3 py-4 text-center text-xs text-neutral-500">No matches</p>
+              <p className="px-3 py-4 text-center text-xs text-[var(--text-subtle)]">No matches</p>
             ) : null}
           </div>
         ) : null}
@@ -238,7 +238,7 @@ export default function TextFormatToolbar({
           />
         </div>
 
-        <div className="mx-0.5 h-5 w-px shrink-0 bg-black/10" aria-hidden />
+        <div className="mx-0.5 h-5 w-px shrink-0 bg-[var(--border)]" aria-hidden />
 
         <PaintPopoverControl
           compact
@@ -248,7 +248,7 @@ export default function TextFormatToolbar({
           ariaLabel="Text color and gradient"
         />
 
-        <div className="mx-0.5 h-5 w-px shrink-0 bg-black/10" aria-hidden />
+        <div className="mx-0.5 h-5 w-px shrink-0 bg-[var(--border)]" aria-hidden />
 
         <div className="flex min-h-8 min-w-0 flex-1 flex-nowrap items-center gap-1 overflow-x-auto [scrollbar-width:thin]">
           <button
@@ -261,7 +261,7 @@ export default function TextFormatToolbar({
             <HugeiconsIcon icon={currentTextAlignIcon} size={18} strokeWidth={1.75} />
           </button>
 
-          <div className="mx-0.5 h-5 w-px shrink-0 bg-black/10" aria-hidden />
+          <div className="mx-0.5 h-5 w-px shrink-0 bg-[var(--border)]" aria-hidden />
 
           <button
             type="button"
